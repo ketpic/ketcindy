@@ -1,4 +1,28 @@
-// 251203
+// 261127
+//    Assignans changed
+//    CalcbyMset changed
+//    CalcbyP -> CalcbyPset
+// 261126
+//    Assignans added
+// 261122
+//    Parsep,Replacevar added
+// 261121
+//    CalcbyM changed (for output)
+//    AssignansM added
+// 261031
+//    CalcbyP changed
+//    AssignansP added
+// 261030
+//    Setmnrstep changed (Setfiles removed)
+// 261028
+//    Parsevv,Parsepp from basic3
+//    CalcbyP changed
+//    Replacevar added
+// 261022
+//    Dispcom added
+// 261021
+//    CalcbyP added
+//    Disptex changed (** -> ^ for SymPy)// 251203
 //    ExeccmdC debugged ( for wiredata)
 // 251121
 //    Extractsqr added

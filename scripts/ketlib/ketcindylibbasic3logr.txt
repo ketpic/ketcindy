@@ -1,3 +1,7 @@
+// 261027
+//    Parsevv, Parsesp moved to out
+// 261024 Parsevp added
+// 260919 Toalgeform added
 // 260605 presentation changed (hyperref option)
 // 260517 mksummary dbg 
 // 260430 Presentation changed for lualatex

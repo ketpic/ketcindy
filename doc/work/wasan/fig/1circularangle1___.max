@@ -1,0 +1,17 @@
+writefile("/Users/takatoosetsuo/ketcindy.git/doc/work/wasan/fig/1circularangle1___.txt")$/*##*/
+powerdisp:false$/*##*/
+display2d:false$/*##*/
+linel:1000$/*##*/
+batch("/Applications/KeTTeX.app/texlive/texmf-dist/scripts/ketcindy/ketlib/maximaL/mnr.max")$/*##*/
+putT(m,n,r)$/*##*/
+end$/*##*/
+disp(eq)$/*##*/
+disp(sol)$/*##*/
+disp(A)$/*##*/
+disp(B)$/*##*/
+disp(C)$/*##*/
+disp(O)$/*##*/
+disp(R)$/*##*/
+disp(aA)$/*##*/
+closefile()$/*##*/
+quit()$/*##*/

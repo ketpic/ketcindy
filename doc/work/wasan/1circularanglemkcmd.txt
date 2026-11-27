@@ -1,22 +1,13 @@
 mkcmd1():=(
- cmdL1=concat(Mxbatch("mnr"),[
- "putT(m,n,r)",
- "eq:vtxL[2]-cirC[2]",
- "sol:solve(eq,m)",
- "fe:frevL([vtxT,vtxL,vtxR,cirC,cirR,angT],sol[1])",
- "A:fe[1]; B:fe[2]; C:fe[3]; O:fe[4]; R:fe[5]; aA:fe[6]",
- "end"
- ]);
- var1="sol::A::B::C::O::R::aA";
- Pos=NE.xy+[0.5,-0.5]; Dy=1;
-);
-Dispfig1(r,n):=(
-  Setwindow([-5,5],[-5.5,3]);
-//  r=1.5; n=tanhalf(40);
-  Parsevv(var1);
-  Listplot("1",[A,B,C,A]);
-  Circledata("1",[O,R]);
-  Letter([A,"n","A",B,"w","B",C,"e","C"]);
+  cmdL1=concat(Mxbatch("mnr"),[
+  "putT(m,n,r)",
+//  "eq:vtxL[2]-cirC[2]",
+//  "sol:solve(eq,m)",
+//  "fe:frevL([vtxT,vtxL,vtxR,cirC,cirR,angT],sol[1])",
+//  "A:fe[1]; B:fe[2]; C:fe[3]; O:fe[4]; R:fe[5]; aA:fe[6]",
+  "end"
+  ]);
+  var1="eq::sol::A::B::C::O::R::aA";
 );
 
 mkcmd2():=(
@@ -31,7 +22,7 @@ mkcmd2():=(
   "pf:partfrac(aT,m)",
 //  "qu:quotient(numerf(aT),denom(aT),m)",
 //  "rm:remainder(numerf(aT),denom(aT),m)",
- "end"
+ "end1"
  ]);
  var2="eq1::eq2::sol::A::B::C::n::aT::pf";//::qu::rm";
  Pos=NE.xy+[0.5,-0.5]; Dy=1;
@@ -43,3 +34,37 @@ Dispfig2(R,a,m):=(
   Listplot("2",[A,B,C,A]);
   Circledata("2",[[0,0],R]);
 );
+
+/////////////
+//Execstep
+//
+Execstep():=(
+
+if(contains(Ch,0),
+  Setmnrstep(0);
+);
+
+if(contains(Ch,1),
+  Setmnrstep(1);
+  mkcmd1();
+  CalcbyMset(var1,mxans1,cmdL1,op(5));
+ // Disptex(Pos,Dy,1,var1);
+ // r=1.5; n=tanhalf(40);
+ // Parsevv(var1);
+ // Listplot("1",[A,B,C,A]);
+ // Circledata("1",[O,R]);
+ // Letter([A,"n","A",B,"w","B",C,"e","C"]);
+);
+
+if(contains(Ch,2),
+ mkcmd2();
+ Setax([6,"O"]);
+ Setmnrstep(2);
+ CalcbyMset(var2,mxans,cmdL,op(5));
+ Dy=1.3;
+ Disptex(Pos,Dy,2,var2);
+// R=3; a=2; m=tanhalf(40);
+ Dispfig2(3.5,2,tanhalf(70));
+);
+
+);//end Execstep

@@ -14,7 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //
 
-println("ketcindylibbasic3[20260605] loaded");
+println("ketcindylibbasic3[20261027] loaded");
 
 //help:start();
 
@@ -2619,6 +2619,104 @@ Tomaxform(str):=(
 );
 ////%Tomaxform end////
 
+////%Toalgeform start////  260919added
+Toalgeform(str):=(
+//help:Toalgeform("[comment]2cos(pi)");
+  regional(plv,funL,repL,out,sub,head,flg,rep,fun,pre,post,ctr,clv,nn,
+      sharpL,tmp,tmp1,tmp2,tmp3,tmp4);
+  repL=[ //<= tomaxform.txt
+    ["fr(",["","((xx)/(yy))"]],
+    ["log(",["{log}(xx)","{log}(yy)/{log}(xx)"]],
+    ["sq(",["{sqrt}(xx)","(yy)^(1/(xx))"]],
+    ["po",["","(xx)^(yy)"]],
+    ["sin(",["{sin}(xx)","{sin}(yy)^(xx)"]],
+    ["cos(",["{cos}(xx)","{cos}(yy)^(xx)"]],
+    ["tan(",["{tan}(xx)","{tan}(yy)^(xx)"]],
+    ["|(",["{abs}(xx)"]],
+    ["pi(",["{pi}"]] // {%pi}() in Maxima changed to {pi}
+  ];
+  if(isstring(str),out=replace(str,"!",""), out=format(str,6));
+  out=replace(out," ",""); 
+  out=replace(out,"tfr(","fr(");
+  out=replace(out,"(cross)","*"); 
+  out=replace(out,"dot()","*");
+  tmp=Bracket(out,"[]"); 
+  while(length(tmp)>0,
+    tmp1=tmp_1_1;
+    tmp2=tmp_2_1;
+    out=substring(out,0,tmp1-1)+substring(out,tmp2,length(out));
+    tmp=Bracket(out,"[]");
+  ); 
+  out=replace(out,"pi","pi()"); 
+  tmp=Indexall(out,"|"); 
+  forall(1..(length(tmp)/2),
+    tmp2=tmp_(2*#);
+    tmp1=substring(out,0,tmp2-1)+")";
+    out=tmp1+substring(out,tmp2,length(out));
+  );
+  out=replace(out,"|","|(");
+  out=Removespace(out);
+  head="";
+  flg=0;
+  plv=Bracket(out,"()");
+  if(length(plv)>0,
+    if(plv_1_2==0,
+      head=substring(out,0,plv_1_1);
+      out=substring(out,plv_1_1,length(out));
+      if(substring(out,0,1)=="*",out=substring(out,1,length(out)));
+      plv=Bracket(out,"()");
+    );
+  );
+  sharpL=[];
+  ctr=1;
+  if(flg==0,
+    forall(repL,rep,
+      fun=rep_1;
+      tmp=indexof(out,fun);
+      while((tmp>0)&(ctr<100),
+        pre=substring(out,0,tmp-1);
+        out=substring(out,tmp-1,length(out));
+        plv=Bracket(out,"()");
+        tmp=select(plv,#_2==-1);
+        tmp=tmp_1;
+        post=substring(out,tmp_1,length(out));
+        out=substring(out,0,tmp_1);
+        clv=Getlevel(out);
+        clv=select(clv,#_2==1);
+        nn=length(clv)+1;
+        if(nn==1,
+          tmp1=substring(out,plv_1_1,length(out)-1);
+          out=replace(rep_2_1,"xx",tmp1);
+        );
+        if(nn==2,
+          tmp1=substring(out,plv_1_1,clv_1_1-1);
+          tmp2=substring(out,clv_1_1,length(out)-1);
+          tmp=replace(rep_2_2,"xx",tmp1);
+          out=replace(tmp,"yy",tmp2);
+        );
+        out=pre+out+post;
+        tmp1=indexof(out,"{");
+        tmp2=indexof(out,"}");
+        sub=substring(out,tmp1,tmp2-1);
+        tmp="#"+text(ctr)+"#";
+        out=substring(out,0,tmp1-1)+tmp+substring(out,tmp2,length(out));
+        sharpL=append(sharpL,[tmp,sub]);
+        tmp=indexof(out,fun);
+        ctr=ctr+1;
+      );
+    );
+  );
+  out=Addasterisk(out);
+  out=replace(out,"()","");
+  forall(reverse(sharpL),
+    out=replace(out,#_1,#_2);
+  );
+  out=replace(head+out,"{",""); 
+  out=replace(out,"e^","(exp(1))^"); 
+  out;
+);
+////%Toalgeform end////
+
 ////%Tocindyform start////
 Tocindyform(str):=(
 //help:Tocindyform("fr(2,3)");
@@ -4767,7 +4865,7 @@ Presentation(texfile,txtfile):=(
   forall(1..14, //16.12.22from
     tmp=SlideColorList_#;
     if(!isstring(tmp),tmp=text(tmp));
-    if(#==13, tmp="68"); // ★追加：メインタイトルのX位置を中央付近に変更
+    if(#==13, tmp="70"); // ★追加：メインタイトルのX位置を中央付近に変更//260823
     if(length(tmp)>0,
       tmp="\def"+slidecmd_#+"{"+tmp+"}";
       println(SCEOUTPUT,tmp);
@@ -5008,7 +5106,7 @@ Presentation(texfile,txtfile):=(
         if(length(wall)>0,
           println(SCEOUTPUT,"\input{fig/"+wall+".tex}");
         );
-        println(SCEOUTPUT,"\mainslide{"+tmp2+"}");
+        println(SCEOUTPUT,"\mainslide[40]{"+tmp2+"}");//260823
         println(SCEOUTPUT,"");
         println(SCEOUTPUT,"");
         tmp2="";

@@ -14,7 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //
 
-println("ketcindylibout[20251203] loaded");
+println("ketcindylibout[20261127] loaded");
 
 //help:start();
 
@@ -1844,14 +1844,15 @@ WritetoM(fname,cmdL,allflg):=(
   ,
     filename=fname;
   );
-  wfilename=replace(filename,".max",".txt");
+  wfilename=replace(filename,".max","org.txt");
   SCEOUTPUT = openfile(filename);
   outflg=0;
   forall(1..(length(cmdL)),
     tmp1=cmdL_#;
     if(allflg==1,  // 2016.02.23 from
       if(#==1,
-        tmp="writefile("+Dq+Dirwork+"/"+wfilename+Dq+")$/*##*/";
+        tmp=Dq+Dirwork+"/"+wfilename+Dq;
+        tmp="writefile("+tmp+")$/*##*/";
         tmp=replace(tmp,"\","/");
         println(SCEOUTPUT,tmp);
         outflg=1;
@@ -1962,7 +1963,8 @@ kcM(fname,optionorg):=(
       println(SCEOUTPUT,"exit");
       closefile(SCEOUTPUT);
       tmp=replace(filename,".max",".txt");
-      println(kc(Dirwork+Batparent,Mackc+Dirlib,tmp));// 16.05.29,06.05
+      println(kc(Dirwork+Batparent,Mackc+Dirlib,tmp));
+          // 16.05.29,06.05
     ,
       if(ismacosx(), //181125from
         SCEOUTPUT = openfile("kc.command");
@@ -1978,7 +1980,8 @@ kcM(fname,optionorg):=(
       println(SCEOUTPUT,"exit 0");
       closefile(SCEOUTPUT);
       tmp=replace(filename,".max",".txt");
-      println(kc(Dirwork+Shellparent,Mackc+Dirlib,tmp));// 16.05.29,06.05
+      println(kc(Dirwork+Shellparent,Mackc+Dirlib,tmp));
+         // 16.05.29,06.05
     );
 //    wait(WaitUnit);
     setdirectory(Dirwork);
@@ -1992,9 +1995,10 @@ CalcbyM(name,cmdorg,optionorg):=(
 //help:CalcbyM("a",cmdL);
 //help:CalcbyM(options1= ["m/r","Wait=5","Errchk=y(/n)","Dig=6","Pow=no","All=y"]);
 //help:CalcbyM(options2= ["line=1000"]);
-  regional(options,tmp,tmp0,tmp1,tmp2,tmp3,tmp4,realL,strL,eqL,
-      allflg,indL,line,dig,flg,wflg,file,nc,arg,add,powerd,
-      cmdM,cmd.cmdlist,wfile,errchk,waiting,num,st);
+  regional(options,tmp,tmp0,tmp1,tmp2,tmp3,tmp4,realL,
+    strL,eqL,allflg,indL,line,dig,flg,file,nc,arg,add,
+    powerd,cmdM,cmd.cmdlist,wfile,errchk,waiting,num,st);
+  //global wflg
   cmd=[]; //231217from
   forall(1..(length(cmdorg)),
     tmp1=cmdorg_#;
@@ -2054,7 +2058,7 @@ CalcbyM(name,cmdorg,optionorg):=(
       options=remove(options,[#]);
     );
   );
-  wfile=Fhead+name+".txt"; //190411
+  wfile=Fhead+name+"org.txt"; //190411,261126
   wflg=0;
   forall(strL,
     tmp=Toupper(substring(#,0,1));
@@ -2191,10 +2195,12 @@ CalcbyM(name,cmdorg,optionorg):=(
       ); //201015to
       if(wflg==1,wait(WaitUnit)); // 20160223
       if(length(tmp1)>0,
-        tmp=select(tmp1,(indexof(#,"error")>0)%(indexof(#,"syntax")>0));
+        tmp=select(tmp1,
+           (indexof(#,"error")>0)%(indexof(#,"syntax")>0));
         if((length(tmp)>0)&(errchk=="Y"), //190411
-          println("Some error(s) occurred"); //2016.02.24 from
-          forall(1..length(tmp1),println(tmp1_#)); //2016.02.24 until
+          println("Some error(s) occurred"); //20160224from
+          forall(1..length(tmp1),println(tmp1_#));
+           //20160224to
           flg=2;  //20160223
         ,
           tmp2=select(1..(length(tmp1)), //240117from
@@ -2252,7 +2258,8 @@ CalcbyM(name,cmdorg,optionorg):=(
     );
   ,
     if(flg==1,  // 20160223
-      println("      CalcbyM succeeded "+name+" ("+text(tmp2)+" sec)");
+      println("CalcbyM succeeded "+
+            name+" ("+text(tmp2)+" sec)");
     );
   );
   flg;
@@ -2261,10 +2268,11 @@ CalcbyM(name,cmdorg,optionorg):=(
 
 ////%CalcbyMset start////
 CalcbyMset(var,ans,cmdL):=
- CalcbyMset(var,ans,cmdL,["Wait=10"]);
+CalcbyMset(var,ans,cmdL,["Wait=10"]);
 CalcbyMset(var,ans,cmdL,oporg):=(
 //help:CalcMset(var1,"ans1",cmdL1,[""]);
- regional(op,tmp,tmp1,flg,ctr);
+ regional(op,tmp,tmp1,tmp2,flg,rfile,wfile,
+      dL,ndL,diL,wL,nd,endL);
  op=oporg;
  tmp=select(op,indexof(#,"W")>0);
  if(length(tmp)==0,
@@ -2273,17 +2281,85 @@ CalcbyMset(var,ans,cmdL,oporg):=(
  ctr=1;
  flg=-1;
  while((flg<1)&(ctr<10), //240212from
-  flg=CalcbyM(ans,append(cmdL,var),op);
-  ctr=ctr+1;
+   flg=CalcbyM(ans,append(cmdL,var),op);
+   ctr=ctr+1;
  );
- if(flg==1,
-   Mxsetvar(var,parse(ans),"n");
+ rfile=Cdyname()+ans+"org.txt";
+ if(isexists(Dirwork,rfile), //261124from
+   wfile=Cdyname()+ans+".txt";
+   dL=Readlines(Dirwork,rfile);
+   wL=[];
+   diL=select(1..(length(dL)),indexof(dL_#,"disp(")>0);
+   endL=select(1..(length(dL)),indexof(dL_#,"closefile")>0);
+   if(length(endL)>0,
+     diL=append(diL,endL_1);
+   ,
+     diL=append(diL,length(dL)+1);
+   );
+   forall(1..(length(diL)-1),nc,
+     n1=diL_nc;
+     str=dL_n1;
+     p1=indexof(str,"disp(");
+     str=substring(str,p1+4,length(str));
+     p2=indexof(str,")");
+     vname=Removespace(substring(str,0,p2-1));
+     n2=diL_(nc+1);
+     val="";
+     forall((n1+1)..(n2-1),nl,
+       tmp=dL_nl;
+       while((length(tmp)>0) & (substring(tmp,0,1)==" "),
+         tmp=substring(tmp,1,length(tmp));
+       );
+       val=val+tmp;
+     );
+     wL=append(wL,vname+"="+val);
+   );
+   SCEOUTPUT=openfile(wfile);
+   forall(wL,
+     println(SCEOUTPUT,#);
+   );
+   closefile(SCEOUTPUT);
+   println(wfile+" generated"); //261124to
  ,
-   println("CalcbyM failed");
- ); //240212to
- flg;
+   println("ansfile not exists");
+ );
+ if(isexists(Dirwork,wfile),
+   Assignans(wfile);
+ );
 );
 ////%CalcbyMset end////
+
+////%Assignans start//////261127
+Assignans(fileorg):=(
+//help:Assignans(Cdyname(),1);
+  regional(file,ans1L,tmp);
+  file=fileorg;
+  if(indexof(file,".")==0,
+    file=file+".txt";
+  );
+  ans1L=Readlines(Dirwork,file); 
+  forall(ans1L,
+    tmp=Strsplit(#,"="); //261103from
+    parse(tmp_1+"="+Dqq(tmp_2)); //261103to
+  );
+);
+////%Assignans end////
+
+////%AssignansM start//////261121
+//AssignansM(name):=AssignansM(name,Cdyname()+"ansm"); 
+//AssignansM(name,ansfile):=(
+  AssignansM(name):=(
+//help:AssignansM(1);
+//help:AssignansM("2a");
+  regional(file,ans1L,tmp);
+  file=Cdyname()+"ans"+name+"m.txt";
+  ans1L=Readlines(Dirwork,file);
+  forall(ans1L,
+    tmp=Strsplit(#,"="); //261103from
+    parse(tmp_1+"="+Dqq(tmp_2)); //261103to
+  );
+);
+////%AssignansM end////
 
 ////%CalcbyMsetdisp start////240226
 CalcbyMsetdisp(var,ans,cmdL,oporg):=(
@@ -2307,6 +2383,411 @@ CalcbyMsetdisp(var,ans,cmdL,oporg):=(
  );
 );
 ////%CalcbyMsetdisp end////
+
+////%tanhalf start//// 250215 (moved from out.cs)
+//help:tanhalf(45);
+tanhalf(th):=tan(th/2*pi/180);
+////%tanhalf end////
+
+////%ParseL start////
+ParseL(strL):=(
+//help:ParseL(strlist);
+ regional(sL,out,tmp);
+ sL=strL;
+ out=[];
+ forall(sL,
+   tmp=#;
+   if(isstring(tmp),tmp=parse(tmp));
+   out=append(out,tmp);
+ );
+);
+////%ParseL end////
+
+////%Parsev start////241130
+Parsev(vs,dflg):=(
+//help:Parsev("a::b::c");
+  regional(tmp,tmp1,out);
+  tmp1=Strsplit(vs,"::");
+  out=[];
+  forall(tmp1,
+    if(dflg==1,print(#)); //250416
+    tmp=parse(#);
+    if(isstring(tmp), //250417from
+      tmp=parse(tmp);
+      if(dflg==1,print(":"));
+    ,  
+      if(dflg==1,print("(!s):"));
+    ); //250417to
+    out=append(out,tmp);
+  );
+  if(dflg==1,println()); //250416
+  out;
+);
+////%Parsev end////
+
+////%Parsevv start////250215
+Parsevv(vs):=Parsevv("",vs,1);
+Parsevv(Arg1,Arg2):=(
+  if(isreal(Arg2),
+    Parsevv("",Arg1,Arg2);
+  ,
+    Parsevv(Arg1,Arg2,dflg);
+  );
+);
+Parsevv(head,vs,dflg):=(
+//help:Parsevv("a::b::c");
+  regional(tmp,tmp1,tmp2);
+  tmp1=Strsplit(vs,"::");
+  tmp2=Parsev(vs,dflg);
+  forall(1..(length(tmp1)),
+    tmp=head+tmp1_#+"="+format(tmp2_#,6);
+    parse(tmp);
+  );
+);
+////%Parsevv end////
+
+////%CalcbyP start////
+CalcbyP(name,var,use,cmd):=CalcbyP(name,var,use,cmd,[]);
+CalcbyP(name,var,use,cmd,optionorg):=(
+  regional(options,tmp,tmp0,tmp1,tmp2,tmp3,realL,strL);
+  regional(eqL,allflg,file,pyfile,wfile,kcfile,errfile);
+  regional(waiting,ctr,flg,wflg,errflg,cmdlist,outvars);
+  regional(nv,varstr,wmax,stime,tm,logfile);
+  //global Fhead
+  options=optionorg;
+  tmp=divoptions(options);
+  eqL=tmp_5;
+  realL=tmp_6;
+  strL=tmp_7;
+  waiting=5;
+  allflg=1;
+  forall(eqL,
+    tmp=Strsplit(#,"=");
+    tmp1=Toupper(substring(tmp_1,0,1));
+    tmp2=tmp_2;
+    if(tmp1=="W",
+      waiting=parse(tmp2);
+      options=remove(options,[#]);
+    );
+  );
+  wflg=0;
+  forall(strL,
+    tmp=Toupper(substring(#,0,1));
+    if(tmp=="M",wflg=1;options=remove(options,[#]); );
+    if(tmp=="R",wflg=-1;options=remove(options,[#]); );
+  );
+  file=Fhead+name;
+  pyfile=file+".py";
+  wfile=file+".txt"; //261127
+  errfile=file+"_err.log";
+  logfile=file+"log.txt"; //261029
+  SCEOUTPUT=openfile(errfile);//261025[3lines]
+    print(SCEOUTPUT,"");
+  closefile(SCEOUTPUT);
+  if(!isexists(Dirwork,wfile),
+    wflg=2;
+  );
+  if(ismacosx(),
+    kcfile="kc.command";
+  ,
+    kcfile="kc.sh";
+  );
+
+  tmp=Dirhead+"/ketlib/sympyL";
+  cmdlist=[
+//    "# -*- coding: utf-8 -*-",
+    "import sys",
+    "sys.path.append("+Dqq(tmp)+")",
+    "import sympy as sp",
+    "import mnr"
+  ];
+  if(length(use)>0,
+    tmp1=replace(use,"::",",");
+    tmp2=replace(use,"::"," ");
+    tmp=tmp1+"=sp.symbols('"+tmp2+"')";
+    cmdlist=append(cmdlist,tmp);
+  );
+  tmp1=cmd;
+  if(cmd_(-1)=="end",tmp1=cmd_(1..(length(cmd)-1)));
+  cmdlist=concat(cmdlist,tmp1);
+  outvars=Strsplit(var,"::");
+  cmdlist=append(cmdlist,"_fp=open('"+wfile+"','w')");
+  forall(1..(length(outvars)),nv,
+    tmp=outvars_nv;
+    tmp1="_fp.write('"+tmp+"='+str("+tmp+")+'\n')";
+    cmdlist=append(cmdlist,tmp1);
+  );
+  cmdlist=append(cmdlist,"_fp.close()");
+  if(wflg==0,
+    if(!isexists(Dirwork,pyfile),
+      tmp1=[];
+    ,
+      tmp1=Readlines(Dirwork,pyfile);
+    );
+    if(length(tmp1)==0,
+      wflg=1;
+    ,
+      if(length(tmp1)!=length(cmdlist),
+        wflg=1;
+      ,
+        tmp=select(1..length(tmp1),tmp1_#!=cmdlist_#);
+        if(length(tmp)>0, wflg=1);
+      );
+    );
+  );
+  if(wflg==0,wflg=-1);
+  if(wflg==1,
+    SCEOUTPUT=openfile(wfile);
+    print(SCEOUTPUT,"");
+    closefile(SCEOUTPUT);
+  );
+  if(wflg>=1,
+    SCEOUTPUT=openfile(pyfile);
+      apply(cmdlist,println(SCEOUTPUT,#));
+    closefile(SCEOUTPUT);
+    SCEOUTPUT=openfile(wfile);
+      print(SCEOUTPUT,"");
+    closefile(SCEOUTPUT);
+    SCEOUTPUT=openfile(kcfile);
+      println(SCEOUTPUT,"#!/bin/sh");
+      println(SCEOUTPUT,"cd "+Dqq(Dirwork));
+      tmp="python3 -B "+Dqq(pyfile)+" > ";
+      tmp=tmp+Dqq(errfile)+" 2>&1";
+      println(SCEOUTPUT,tmp);      
+      println(SCEOUTPUT,"exit 0");
+    closefile(SCEOUTPUT);
+    wait(500);
+    tmp=time();
+    stime=tmp_1*3600+tmp_2*60+tmp_3+tmp_4/1000;
+    kc(Dirwork+"/"+kcfile,Mackc+Dirlib,Fnametex);
+  );
+  flg=0;
+  wmax=floor(waiting*1000/WaitUnit);//261025from
+  ctr=1;
+  while(ctr<wmax,
+    tmp1=Readlines(Dirwork,errfile);
+    if(length(tmp1)>0, //261025from
+      errflg=1;
+      println("Some error(s) occurred");
+      forall(tmp1,println(#));
+      ctr=wmax+1;
+    ,
+      tmp1=Readlines(Dirwork,wfile);
+//      tmp3=select(tmp1,length(#)>0); 
+//      if(wflg==1,wait(WaitUnit));
+      if(length(tmp1)>0, //
+        if(flg!=2,
+          tmp3=select(tmp1,length(#)>0);
+          if(length(tmp3)==1,
+            parse(name+"="+Dqq(tmp3_1)+";");
+          ,
+            tmp="";
+            forall(1..(length(tmp3)),
+              tmp=tmp+Dqq(tmp3_#)+",";
+            );
+            tmp="["+substring(tmp,0,length(tmp)-1)+"]";
+            parse(name+"="+tmp+";");
+          );
+          flg=1;
+          tmp2=#*WaitUnit/1000;
+        );
+      ,
+        if(wflg==-1,
+          flg=-1
+        ,
+          wait(WaitUnit)
+        );
+      );
+      ctr=ctr+1;
+    );
+  ); //261025to
+  if(flg<=0,
+    if(flg==-1,
+      println(wfile+" does not exist");
+    ,
+      tmp="("+text(waiting)+" s )";
+      println(wfile+" not generated "+tmp);
+    );
+  ,
+    if(flg==1,
+      if(wflg==1,
+        tmp=time();
+        tmp1=tmp_1*3600+tmp_2*60+tmp_3+tmp_4/1000;
+        tm=tmp1-stime;
+        println("CalcbyP succeeded "
+           +name+" ("+text(tm)+" sec)");
+        logdata=name;
+        if(isexists(Dirwork,logfile),
+          logdata=Readlines(Dirwork,logfile);
+        );
+        tmp=concat(date(),time());//261029from
+        tmp=append(tmp,tm);
+        tmp=prepend(Dqq(name),tmp);
+        logdata=append(logdata,tmp);
+        SCEOUTPUT=openfile(logfile);
+        forall(logdata,println(SCEOUTPUT,#));
+        closefile(SCEOUTPUT);//261029to
+      );
+      tmp1=name+"="+Dqq(name);
+      tmp2=parse(name);
+      if(islist(tmp2),
+        forall(1..(length(tmp2)),nv,
+          tmp1=Strsplit(tmp2_nv,"=");
+          tmp=tmp1_1+"="+Dqq(tmp1_2);
+          parse(tmp);
+        );
+      ,
+        tmp1=Strsplit(tmp2,"=");
+        tmp=tmp1_1+"="+Dqq(tmp1_2);
+        parse(tmp);     
+      );
+    );
+  );
+  tmp=Readlines(Dirwork,errfile);
+  if(length(tmp)>0,
+    println("Error(s)");
+    forall(1..(length(tmp)),println(tmp_#));
+  ,
+    println("No error");
+  );
+  tmp;
+);
+////%CalcbyP end////
+
+////%CalcbyPset start////
+CalcbyPset(name,var,use,cmd):=CalcbyP(name,var,use,cmd,[]);
+CalcbyPset(name,var,use,cmd,optionorg):=CalcbyP(name,var,use,cmd,optionorg);
+////%CalcbyPset end////
+
+////%Replacevar start////
+Replacevar(str,org,ext):=(
+//help:Replacevar(str,"m::n::r","p");
+  regional(out,orgL,frm,rep,flg,nL,nr,alnu,nn,tmp,tmp1,tmp2);
+  tmp1=concat(48..57,65..90);
+  tmp1=concat(tmp1,97..122);
+  tmp1=append(tmp1,95);
+  alnu=apply(tmp1,unicode(text(#),base->10));
+  out=str;
+  orgL=Strsplit(org,"::");
+  forall(1..(length(orgL)),nr,
+    frm=orgL_nr; rep=frm+ext;
+    nL=Indexall(out,frm);
+    forall(nL,nn,
+      flg=0;
+      if(nn==1,
+        if(!contains(alnu,out_(nn+1)),
+          flg=1;
+        );
+      ,
+        tmp1=!contains(alnu,out_(nn-1));
+        if(nn<length(out),
+          tmp2=!contains(alnu,out_(nn+1));
+        ,
+          tmp2=true;
+        );
+        if(tmp1 & tmp2,
+          flg=1;
+        );
+      );
+      if(flg==1,out_nn="$");
+    );
+    out=replace(out,"$",rep);
+  );
+  out;
+);
+////%Replacevar end////
+
+////%Parsesp start////
+Parsesp(rep,var):=Parsesp(rep,var,"p");
+Parsesp(rep,var,ext):=(
+//help:Parsesp("m::n::r","A::B","p");
+  regional(rL,vL,rLp,vLp,nv,tmp,tmp1,tmp2,tmp3);
+  rL=Strsplit(rep,"::");
+  vL=Strsplit(var,"::");
+  rLp=apply(rL,#+ext);
+  println(rLp);
+  vLp=apply(vL,#+ext);
+  tmp=apply(rLp,parse(#));
+  forall(1..(length(vL)),nv,
+    tmp1=vL_nv;
+    tmp2=parse(tmp1);
+    tmp2=replace(tmp2,"**","^"); //261028
+    forall(1..(length(rL)),
+      tmp2=replace(tmp2,rL_#,rLp_#);
+    );
+    tmp3=parse(tmp2);
+    tmp=vLp_nv+"="+format(tmp3,6)+";";
+    parse(tmp);
+  );
+);
+////%Parsesp end////
+
+////%Parserep start////
+Parserep(rep,var):=Parserep(rep,var,"p");
+Parserep(rep,var,ext):=(
+//help:Parserep("m::n::r","A::B"[,"p"]);
+//help:Parsep("m::n::r","A::B");
+  regional(rL,vL,rLp,vLp,nv,tmp,tmp1);
+  rL=Strsplit(rep,"::");
+  vL=Strsplit(var,"::");
+  rLp=apply(rL,#+ext);
+  vLp=apply(vL,#+ext);
+  forall(1..(length(vL)),nv,
+    tmp=parse(vL_nv);
+    tmp=replace(tmp,"**","^"); //261028
+    forall(1..(length(rL)),
+      tmp=Replacevar(tmp,rL_#,ext); //261123
+    );
+    tmp1=parse(tmp);
+    tmp=vLp_nv+"="+format(tmp1,6)+";";
+    parse(tmp);
+  );
+);
+////%Parserep end////////
+
+
+////%AssignansP start//////261031
+AssignansP(name):=AssignP(name,Cdyname()+"ansp"); 
+AssignP(name,ansfile):=(
+//help:AssignansP(1);
+//help:AssignansP("2a");
+  regional(ans1L,tmp,tmp1,tmp2);
+  tmp=ansfile+name+".txt";
+  ans1L=Readlines(Dirwork,tmp);
+  forall(ans1L,
+    tmp=indexof(#,"=");
+    tmp1=substring(#,0,tmp);
+    tmp2=substring(#,tmp,length(#));
+    tmp2=replace(tmp2,"**","^"); //261123
+    parse(tmp1+"="+Dqq(tmp2));
+  );
+);
+////%AssignansP end////
+
+////%Extractsqr start////
+Extractsqr(vstr):=(
+//help:Extractsqr("P1");
+  regional(var,st,st2,out,tmp,tmp1);
+  var=parse(vstr);
+  tmp=indexof(var,"sqrt(");
+  out=[];
+  ctr=1;
+  while(tmp>0,
+    tmp1=substring(var,tmp-1,length(var));
+    tmp=Bracket(tmp1);
+    tmp=select(tmp,#_2==-1);
+    tmp=tmp_1_1;
+    st=substring(tmp1,0,tmp);
+    st2=replace(st,"sqrt(","");
+    st2=substring(st2,0,length(st2));
+    var=replace(var,st,"s"+ctr);
+    out=append(out,["s"+ctr,st2,var]);
+    ctr=ctr+1;
+    tmp=indexof(var,"sqrt(");
+  );
+  out;
+);
+////%Extractsqr end////
 
 ////%Mxdata start////
 Mxdata(fname):=Mxdata(fname,"");
@@ -6475,18 +6956,33 @@ Disptex(pos,dy,lineorg,nameorg,op):=(
  );
  forall(1..(length(nameL)),nn,
    name=nameL_nn;
-   tmp=Totexform(parse(name));
+   tmp=parse(name);//261021[3lines]
+   tmp=replace(tmp,"**","^");
+   tmp=Totexform(tmp);
    if(!isstring(tmp),tmp=format(tmp,12));
    if(length(line)>0,
-     Expr(Pos,"e",line+"\;\:"+name+":"+tmp,op);//250329
+     Expr(Pos,"e",line+"\;\:"+name+"="+tmp,op);
+       //250329,261021
    ,
-     Expr(Pos+[0.3,0],"e",name+":"+tmp,op);//250329
+     Expr(Pos+[0.3,0],"e",name+"="+tmp,op);
+       //250329,261021
    );
    if(nn==1,line="");
    Pos_2=Pos_2-Dy;
  );
 );
 ////%Disptex end////
+
+////%Dispcom start////26221022
+Dispcom(dpos,dy,str):=Dispcom(dpos,dy,str,[]);
+Dispcom(dpos,dy,str,op):=(
+  regional(tmp);  
+  Pos_2=Pos_2-dpos_2;
+  tmp=[Pos_1+dpos_1,Pos_2];
+  Letter(tmp,"e",str,op);
+  Pos_2=Pos_2-dy;
+);
+////%Dispcom end////
 
 ////%DispT start////251109
 dispT(name,exstr):=dispT(name,exstr,1,[]);
@@ -6855,10 +7351,10 @@ Checkmnr():=(
 Setmnrstep(nch):=(
 //help:Setmnrch(1);
 //global Chlist
- Setfiles(Namecdy+nch);
+// Setfiles(Namecdy+nch); //261030
  var=parse("var"+nch);
  mxans="mxans"+nch;
- cmdL=parse("cmdL"+nch);
+// cmdL=parse("cmdL"+nch); //260816
  Nchoice(nch,Chlist);
 );
 ////%Setmnrstep end////

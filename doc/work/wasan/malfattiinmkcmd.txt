@@ -1,0 +1,255 @@
+ops(sz):=(
+ ["Size="+sz];
+);
+
+opsb=append(ops(1.5),"Color=blue");
+opsf=ops(1.2);
+
+Assignvalue():=(
+  r=0.8; m=mv; n=nv;
+  r1=(m+n)*r/(1-m*n); r2=r/m; r3=r/n;
+  s1=sqrt(r1); s2=sqrt(r2); s3=sqrt(r3);
+  s=sqrt(r1+r2+r3);
+);
+
+//step 1
+mkcmd1():=(
+ cmdL1=concat(Mxbatch("mnr"),[
+ "putT(m,n,r)",
+ "A:vtxT; B:vtxL; C:vtxR; I:inC",
+ "AB:edgL; BC:edgB; AC:edgR",
+ "eq1:numerf(r1+r2-AB)",
+ "eq2:numerf(r2+r3-BC)",
+ "eq3:numerf(r3+r1-AC)",
+ "sol:algsys([eq1,eq2,eq3],[r1,r2,r3])",
+ "r1:frev(r1,sol); r2:frev(r2,sol); r3:frev(r3,sol)",
+ "make:0",
+ "end"
+ ]);
+);
+var1="A::B::C::eq1::eq2::eq3::sol::r1::r2::r3";
+Disptex1():=(
+ Disptex(Pos,Dy,"ABCをおく",opsb);
+ Disptex([Pos_1+0.5,Pos_2],Dy*0.9,"A::B::C",opsf);
+ Disptex([Pos_1-0.5,Pos_2],Dy,"3円が接する連立方程式",opsb);
+ Disptex([Pos_1+0.5,Pos_2],Dy*0.9,"eq1::eq2::eq3",opsf);
+ Disptex([Pos_1-0.5,Pos_2],Dy,"連立方程式の解",opsb);
+ Disptex([Pos_1+0.5,Pos_2],Dy*0.9,"sol",opsf);
+ Disptex([Pos_1-0.5,Pos_2],Dy,"3円の半径",opsb);
+ Disptex([Pos_1+0.5,Pos_2],Dy*0.9,"r1::r2::r3",opsf);
+
+//Disptex(Pos,Dy,1,var1,ops(1.3));
+);
+
+Dispfig1():=(
+  Assignvalue();
+  Parsevv("A::B::C");
+  Listplot("1",[A,B,C,A],["do"]);
+  Circledata("1a",[A,r1]);
+  Circledata("1b",[B,r2]);
+  Circledata("1c",[C,r3]);
+  Letter([A,"ne","A",B,"nw","B",C,"ne","C"]);
+);
+
+
+//step 2
+mkcmd2():=(
+ cmdL2=concat(cmdL1,[
+ "cT12:comTan2(A,r1,B,r2)",
+ "P1:cT12[1]; Q1:cT12[2]",
+ "cT23:comTan2(B,r2,C,r3)",
+ "P2:cT23[1]; Q2:cT23[2]",
+ "cT31:comTan1(C,r3,A,r1)",
+ "P3:cT31[1]; Q3:cT31[2]",
+ "D:meetLine([P1,Q1],[P2,Q2]); D:radcan(D)",
+ "E:meetLine([P2,Q2],[P3,Q3]); E:radcan(E)",
+ "F:meetLine([P3,Q3],[P1,Q1]); F:radcan(F)",
+ "iC:meetLine([F,A],[E,C]); iC:radcan(iC)",
+ "iR:r2*(iC[1]-D[1])/(B[1]-D[1]); iR:radcan(iR)",
+ "end"
+ ]);
+);
+var2="P1::Q1::P2::Q2::P3::Q3::D::E::F::iC::iR";
+
+Disptex2():=Disptex(Pos,Dy*1.2,2,var2,ops(1.3));
+Dispfig2():=(
+  Assignvalue();
+  Parsevv("A::B::C");
+  Parsevv(var2);
+  Dispfig1();
+//  Lineplot("1",[P1,Q1]);
+//  Lineplot("2",[P2,Q2]);
+//  Lineplot("3",[P3,Q3]);
+  Letter([A,"ne","A",B,"nw","B",C,"ne","C"]);
+  Listplot("2",[D,E,F,D]);
+  Letter([D,"w","D",E,"e","E",F,"n","F"]);
+  Circledata("2",[iC,iR],["Color=blue"]);
+);
+
+
+//step3
+mkcmd3():=(
+ cmdL3=concat(Mxbatch("mnr"),[
+ "iR:"+iR,
+ "r1m:"+r1,
+ "r2m:"+r2,
+ "r3m:"+r3,
+ //"kill(r1,r2,r3)",
+ "eq1:numerf(r1m-r1)",
+ "eq2:numerf(r2m-r2)",
+ "eq3:numerf(r3m-r3)",
+ "sol:solve([eq1,eq2,eq3],[m,n,r])",
+ "len:length(sol)",
+ "sol1:sol[1]",
+ "m:frev(m,sol1); m:radcan(m)",
+ "n:frev(n,sol1); n:radcan(n)",
+ "r:frev(r,sol1); r:radcan(r)",
+ "rep:[sqrt(r3+r2+r1)=s,sqrt(r1)=s1,sqrt(r2)=s2,sqrt(r3)=s3]",
+ "m:frev(m,rep)",
+ "n:frev(n,rep)",
+ "r:frev(r,rep)",
+ "iRr:frev(iR,sol1); iRr:radcan(iRr)",
+ "assume(s1>0,s2>0,s3>0,s>0)",
+ "iRs:frev(iRr,[r1=s1^2,r2=s2^2,r3=s3^2])",
+ "iRs:radcan(iRs)",
+ "iRs2:frev(iRs,[s3^2+s2^2+s1^2=s^2])",
+ "iRs2:frfactor(iRs2)",
+ "iRsok:2*s1*s2*s3/(s1+s2+s3-s)",
+// "diff:frfactor(iRs2-iRsok)",
+ "diR:denom(iRs2)",
+ "niR:num(iRs2)",
+ "c1:coeff(diR,s,1)",
+ "c0:coeff(diR,s,0)",
+ "di:expand(diR*(c1*s-c0))",
+ "di:frev(di,[s^2=s1^2+s2^2+s3^2])",
+ "ni:expand(niR*(c1*s-c0))",
+ "ni:frev(ni,[s^2=s1^2+s2^2+s3^2])",
+ "iR:frfactor(ni/di)",
+ "end"
+ ]);
+);
+//var3="sol::m::n::r::iRr::iRs::iRs2::iRsok::diff";
+var3="sol::m::n::r::iRr::iRs::iRs2::di::ni::iR";
+
+Disptex3():=(
+  Disptex(Pos,Dy*1.2,2,var3,ops(1.3));
+);
+Dispfig3():=(
+  Assignvalue();
+  Parsevv("A::B::C::r1::r2::r3::D::E::F::iC::iR");
+  Parsevv("iRs2");
+  Dispfig1();
+  Dispfig2();
+  Circledata("2r",[iC,iRs2],["Color=blue"]);
+);
+
+//step4
+mkcmd4():=(
+ cmdL4=concat(cmdL3,[
+ "iRs2:"+iRs2,
+ "iRsok:2*s1*s2*s3/(s1+s2+s3-s)",
+ "diff1:frfactor(iRs2-iRsok)",
+ "diff2:frev(diff1,[s^2=s1^2+s2^2+s3^2])",
+ "end"
+ ]);
+);
+var4="iRs2::iRsok::diff1::diff2";
+
+Disptex4():=(
+  Disptex(Pos,Dy*1.1,2,var4,ops(1.3));
+);
+
+Dispfig4():=(
+  Circledata("2s",[iC,iRs2],["Color=red"]);
+);
+
+/////////////////
+//Execstep
+/////////////////
+
+Execstep():=(
+
+if(Ch==[0],Nchoice(0,Chlist));
+
+if(contains(Ch,1),
+  Setmnrstep(1);
+  mkcmd1();
+  CalcbyMset(var1,"mxans1",cmdL1,op(25));
+  Disptex1();
+  Dispfig1();
+);
+
+if(contains(Ch,2),
+  Setmnrstep(2);
+  mkcmd1(); mkcmd2();
+  var=var1+"::"+var2;
+  CalcbyMset(var,"mxans2",cmdL2,op(20));
+  Disptex2();
+  Dispfig2();  
+);
+
+if(contains(Ch,3),
+  Setmnrstep(2);
+  mkcmd1(); mkcmd2();
+  var=var1+"::"+var2;
+  CalcbyMset(var,"mxans2",cmdL2,op(10));
+  mkcmd3();
+  Setmnrstep(3);  
+  CalcbyMset(var3,"mxans3",cmdL3,op(5));
+  Disptex3();
+  Dispfig3();
+  
+);
+
+if(contains(Ch,4),
+  Setmnrstep(4);
+  mkcmd1(); mkcmd2();
+  var=var1+"::"+var2;
+  CalcbyMset(var,"mxans2",cmdL2,op(10));
+  mkcmd3();
+  CalcbyMset(var3,"mxans3",cmdL3,op(5));
+  Disptex4();
+  Assignvalue();
+  Parsevv("A::B::C::r1::r2::r3::D::E::F::iC::iR");
+  Parsevv("iRs2::iRr2");
+  tmp1=2*sqrt(r1*r2*r3);
+  tmp2=sqrt(r1)+sqrt(r2)+sqrt(r3)-sqrt(r1+r2+r3);
+  iRok=tmp1/tmp2;
+  Dispfig1();
+  Dispfig2();
+  Dispfig4();
+);
+
+if(contains(Ch,5),
+  //Check of answer
+  Setmnrstep(5);
+  mkcmd1(); mkcmd2();
+  var=var1+"::"+var2;
+  CalcbyMset(var,"mxans2",cmdL2,opr(10));
+  mkcmd3();
+  CalcbyMset(var3,"mxans3",cmdL3,opr(5));
+  Disptex4();
+  mkcmd5();
+  CalcbyMset(var5,"mxans5",cmdL5,op(5));
+  Disptex(Pos,Dy*1,5,var5);
+
+  Assignvalue();
+  Parsevv("A::B::C::r1::r2::r3::D::E::F::iC::iR");
+  Parsevv("iRs2::iRr2");
+  tmp1=2*sqrt(r1*r2*r3);
+  tmp2=sqrt(r1)+sqrt(r2)+sqrt(r3)-sqrt(r1+r2+r3);
+  iRok=tmp1/tmp2;
+  Dispfig1();
+  Dispfig2();
+  Dispfig4();
+//  Assignvalue();
+//  Parsevv("A::B::C::r1::r2::r3::D::E::F::iC::iRs2");
+//  println([87,A,B]);
+//  Dispfig1();
+//  Dispfig2();
+//  Dispfig4();
+//  Circledata("2r",[iC,iRs2],["Color=blue"]);
+
+);
+
+);//end execstep

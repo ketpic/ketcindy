@@ -1,0 +1,98 @@
+NIL
+/* Starts dribbling to /Users/takatoosetsuo/ketcindy.git/doc/work/wasan/fig/1circularangle1___.txt (2026/9/3, 21:57:49).*/
+(%i3) powerdisp:false
+(%i4) display2d:false
+(%i5) linel:1000
+(%i6) batch("/Applications/KeTTeX.app/texlive/texmf-dist/scripts/ketcindy/ketlib/maximaL/mnr.max")
+
+read and interpret /Applications/KeTTeX.app/texlive/texmf-dist/scripts/ketcindy/ketlib/maximaL/mnr.max
+(%i7) numerf(f):=factor(num(ratsimp(f)))
+(%i8) Numerf(f):=numerf(f)
+(%i9) denomf(f):=factor(denom(ratsimp(f)))
+(%i10) Denom(f):=factor(denom(ratsimp(f)))
+(%i11) frfactor(f):=numerf(f)/denomf(f)
+(%i12) frfactorL(fL):=block([_out,_ne,_tmp],_out:[],for _ne thru length(fL) do block(_tmp:frfactor(fL[_ne]),_out:endcons(_tmp,_out)),_out)
+(%i13) ratev(eq,rep):=ratsimp(ev(eq,rep))
+(%i14) Ratev(eq,rep):=ratev(eq,rep)
+(%i15) frev(eq,rep):=frfactor(ratev(eq,rep))
+(%i16) ratevL(eqL,rep):=block([_out,_ne,_tmp],_out:[],for _ne thru length(eqL) do block(_tmp:ratev(eqL[_ne],rep),_out:endcons(_tmp,_out)),_out)
+(%i17) frevL(eqL,rep):=block([_out,_ne,_tmp],_out:[],for _ne thru length(eqL) do block(_tmp:frev(eqL[_ne],rep),_out:endcons(_tmp,_out)),_out)
+(%i18) frsbsL(vL,sol):=block([_k,_tmp,_tmp1,_tmp2,_out],_out:[],for _k thru length(vL) do block(_tmp1:frevL(vL[_k],sol),_out:endcons(_tmp1,_out)),return(_out))
+(%i19) disc(eq,v):=block([_eqe,_v2,_v1,_v0],_eqe:expand(eq),_v2:coeff(_eqe,v,2),_v1:coeff(_eqe,v,1),_v0:coeff(_eqe,v,0),frfactor(_v1^2-4*_v2*_v0))
+(%i20) nthfactor(pol,kth):=block([_tmp,_j,_out],_tmp:part(pol,0),if _tmp = "-" then _tmp:part(pol,1) else _tmp:pol,_j:length(_tmp),if kth > _j then kth:_j,part(_tmp,kth))
+(%i21) angtan(m):=float((2*atan(m)*180)/%pi)
+(%i22) tanang(t):=float(tan(((t/2)*%pi)/180))
+(%i23) supA(m):=ratsimp(1/m)
+(%i24) comA(m):=ratsimp((1-m)/(m+1))
+(%i25) Hokaku(m):=ratsimp(1/m)
+(%i26) Yokaku(m):=ratsimp((1-m)/(m+1))
+(%i27) plusA(m1,m2):=ratsimp((m1+m2)/(1-m2*m1))
+(%i28) minusA(m1,m2):=ratsimp((m1-m2)/(1+m2*m1))
+(%i29) timesA(nn,m):=block([_k,_mm],_mm:m,for _k from 2 thru nn do _mm:plusA(_mm,m),return(_mm))
+(%i30) edge(A,B):=block([_out],_out:frfactor(lenSeg2(A,B)),_out:frfactor(sqrt(_out)),return(_out))
+(%i31) edg2m(c,a,b):=block([_cs,_out],_cs:(a^2+b^2-c^2)/(2*a*b),_out:sqrt(frfactor((1-_cs)/(1+_cs))),_out:frfactor(_out),return(_out))
+(%i32) m2edg(m,a,b):=block([_cs,_out],_cs:(1-m^2)/(1+m^2),_out:sqrt(frfactor(a^2+b^2+(-2)*a*b*_cs)),_out:frfactor(_out),return(_out))
+(%i33) cos2m(c):=block([_out],_out:sqrt(frfactor((1-c)/(1+c))),_out:frfactor(_out),return(_out))
+(%i34) dotProd(v1,v2):=ratsimp(v1[1]*v2[1]+v1[2]*v2[2])
+(%i35) normsq(v):=ratsimp(v[1]^2+v[2]^2)
+(%i36) crossProd(v1,v2):=ratsimp(v1[1]*v2[2]-v1[2]*v2[1])
+(%i37) eqLine(pa1,pa2):=block([_tmp,_tmp1,_tmp2,_out],if pa1[1] = pa2[1] then _tmp:_X-pa1[1] else block(_tmp1:pa2[1]-pa1[1],_tmp2:pa2[2]-pa1[2],_tmp:_Y-(pa1[2]+(_tmp2/_tmp1)*(_X-pa1[1]))),_out:numerf(_tmp),return(_out))
+(%i38) meetLinell(line1,line2):=block([_out,_X,_Y],_out:solve([line1,line2],[_X,_Y]),if length(_out) > 0 then block(_out:ratev([_X,_Y],_out),_out:frfactor(_out),_out:radcan(_out)),return(_out))
+(%i39) meetLine(pts1,pts2):=block([_vec1,_vec2,_eq,_t,_s,_sol,_out],kill(_t,_s),_vec1:(1-_t)*pts1[1]+_t*pts1[2],_vec2:(1-_s)*pts2[1]+_s*pts2[2],_eq:_vec1-_vec2,_sol:solve(_eq,[_t,_s]),_out:ev(_vec1,_sol),_out)
+(%i40) lenSeg2(p1,[p2]):=block([_tmp],if length(p2) > 0 then _tmp:(p2[1][1]-p1[1])^2+(p2[1][2]-p1[2])^2 else _tmp:p1[1]^2+p1[2]^2,ratsimp(_tmp))
+(%i41) lenSeg(p1,[p2]):=block([_tmp],if length(p2) > 0 then _tmp:(p2[1][1]-p1[1])^2+(p2[1][2]-p1[2])^2 else _tmp:p1[1]^2+p1[2]^2,ratsimp(sqrt(_tmp)))
+(%i42) vect(A,B):=ratsimp(B-A)
+(%i43) ptDirSeg(A,B,t):=ratsimp([A[1]+t*(B[1]-A[1]),A[2]+t*(B[2]-A[2])])
+(%i44) slide(v):=ratsimp(v+sliderVector)
+(%i45) rotate(v):=block([_x,_y,_c,_s,_u],_x:v[1]-rotCenter[1],_y:v[2]-rotCenter[2],_c:rotCS[1],_s:rotCS[2],_u:[_c*_x-_s*_y,_s*_x+_c*_y],ratsimp(_u+rotCenter))
+(%i46) putTriangle(m,n,r):=block(mAng:m,nAng:n,inR:r,assume(mAng > 0,nAng > 0,inR > 0,mAng*nAng-1 < 0),edgeLeft:(r*(1+m^2))/(m*(1-n*m)),edgL:edgeLeft,edgeRight:(r*(1+n^2))/(n*(1-n*m)),edgR:edgeRight,edgeBottom:(r*(m+n))/(n*m),edgB:edgeBottom,cirR:(r*(m^2+1)*(n^2+1))/(4*m*n*(1-m*n)),angT:supA(plusA(m,n)),exRa:r/(m*n),exRb:(r*(m+n))/(m*(1-m*n)),exRc:(r*(m+n))/(n*(1-m*n)),area:(r^2*(m+n))/(m*n*(1-m*n)),halfPer:(r*(m+n))/(m*n*(1-m*n)),half:halfPer,inCenter:[0,0],inC:inCenter,vertexLeft:[-r/m,-r],verL:vertexLeft,vtxL:verL,vertexRight:[r/n,-r],verR:vertexRight,vtxR:verR,vertexTop:[(r*(n-m))/(1-m*n),(r*(1+m*n))/(1-m*n)],verT:vertexTop,vtxT:verT,cirCenter:[(r*(m-n))/(2*m*n),(r*(m^2+3*m^2*n^2+n^2-1))/(4*m*n*(1-m*n))],cirC:cirCenter,barCenter:[(r*(2*m*n-1)*(n-m))/(3*m*n*(1-m*n)),(r*(3*m*n-1))/(3*(1-m*n))],barC:barCenter,ortCenter:[(r*(n-m))/(1-m*n),(r*(3*m^2*n^2-m^2+(-2)*m*n-n^2+1))/(2*m*n*(1-m*n))],ortC:ortCenter,exCentera:[(r*(m-n))/(m*n),(-r*(m*n+1))/(m*n)],exCa:exCentera,
+                   exCenterb:[(-r*(1+m^2))/(m*(1-m*n)),(r*n*(1+m^2))/(m*(1-m*n))],exCb:exCenterb,exCenterc:[(r*(1+n^2))/(n*(1-m*n)),(r*m*(1+n^2))/(n*(1-m*n))],exCc:exCenterc,sliderVector:[0,0],rotCenter:[0,0],rotCsSn:[1,0],[vertexTop,vertexLeft,vertexRight,inCenter])
+(%i47) putT(m,n,r):=putTriangle(m,n,r)
+(%i48) putTriangle_btm(m,n,btm):=block([_r,_ans],putTriangle(m,n,_r),_ans:ratsimp(solve(edgeBottom = btm,_r)),putTriangle(m,n,_ans),[vertexTop,vertexLeft,vertexRight,inCenter])
+(%i49) slideTriangle(A,B):=block(sliderVector:[B[1]-A[1],B[2]-A[2]],inCenter:slide(inCenter),inC:inCenter,vertexLeft:slide(vertexLeft),verL:vertexLeft,vtxL:verL,vertexRight:slide(vertexRight),verR:vertexRight,vtxR:verR,vertexTop:slide(vertexTop),verT:vertexTop,vtxT:verT,cirCenter:slide(cirCenter),cirC:cirCenter,barCenter:slide(barCenter),barC:barCenter,ortCenter:slide(ortCenter),ortC:ortCenter,exCentera:slide(exCentera),exCa:exCentera,exCenterb:slide(exCenterb),exCb:exCenterb,exCenterc:slide(exCenterc),exCc:exCenterc,[vertexTop,vertexLeft,vertexRight,inCenter])
+(%i50) slideT(A,B):=slideTriangle(A,B)
+(%i51) rotateTriangle(tr,centre):=block(rotCenter:centre,rotCS:[(1-tr^2)/(1+tr^2),(2*tr)/(1+tr^2)],inCenter:rotate(inCenter),inC:inCenter,vertexLeft:rotate(vertexLeft),verL:vertexLeft,vtxL:verL,vertexRight:rotate(vertexRight),verR:vertexRight,vtxR:verR,vertexTop:rotate(vertexTop),verT:vertexTop,vtxT:verT,cirCenter:rotate(cirCenter),cirC:cirCenter,ortCenter:rotate(ortCenter),ortC:ortCenter,barCenter:rotate(barCenter),barC:barCenter,exCentera:rotate(exCentera),exCa:exCentera,exCenterb:rotate(exCenterb),exCb:exCenterb,exCenterc:rotate(exCenterc),exCc:exCenterc,[vertexTop,vertexLeft,vertexRight,inCenter])
+(%i52) rotateT(tr,centre):=rotateTriangle(tr,centre)
+(%i53) reduceDegree(pL,z,stp):=block([_stpL,_dg1,_dg2,_co1,_co2,_tmp,_tmp1,_tmp2,_ctr,_out],_tmp1:expand(pL[1]),_tmp2:expand(pL[2]),_dg1:hipow(_tmp1,z),_dg2:hipow(_tmp2,z),_ctr:1,_stpL:[],while (not _dg2 = 0 and not _dg1 = 0) and _ctr <= stp do block(_co1:diff(_tmp1,z,_dg1)/_dg1!,_co2:diff(_tmp2,z,_dg2)/_dg2!,_tmp:gcd(_co1,_co2),_co1:ratsimp(_co1/_tmp),_co2:ratsimp(_co2/_tmp),if _dg2 < _dg1 then block(_tmp1:expand(_co2*_tmp1-_co1*_tmp2*z^(_dg1-_dg2)),_dg1:hipow(_tmp1,z)) else block(_tmp2:expand(_co2*_tmp1*z^(_dg2-_dg1)-_co1*_tmp2),_dg2:hipow(_tmp2,z)),_stpL:append(_stpL,[_tmp1,_tmp2]),_ctr:_ctr+1),_tmp1:factor(_tmp1),_tmp2:factor(_tmp2),[_tmp1,_tmp2,_ctr,_dg1,_dg2,_stpL])
+(%i54) reduceD(pL,z,stp):=reduceDegree(pL,z,stp)
+(%i55) commonTan(C1,r1,C2,r2,ch):=block([_mL,_x1,_y1,_x2,_y2,_pA1,_pB1,_pC1,_pA2,_pB2,_pC2,_v1,_v2,_eq,_c2,_c1,_c0,_Dis,_dis,_sol,_temp,_temp1,_out],_x1:C1[1],_y1:C1[2],_x2:C2[1],_y2:C2[2],putTriangle(_mL,1,r1),slideTriangle([0,0],C1),_pA1:vertexTop,_pB1:vertexLeft,_pC1:vertexRight,putTriangle(_mL,1,r2),slideTriangle([0,0],C2),_pA2:vertexTop,_pB2:vertexLeft,_pC2:vertexRight,_v1:frfactor(_pA1-_pB1),_v2:frfactor(_pA2-_pB1),_temp:crossProd(_v1,_v2),_eq:expand(numerf(_temp)),_sol:solve(_eq,_mL),_Dis:0,if length(_sol) = 2 then block(_c2:coeff(_eq,_mL,2),_c1:coeff(_eq,_mL,1),_c0:coeff(_eq,_mL,0),_Dis:frfactor(_c1^2-4*_c2*_c0),_dis:radcan(sqrt(_Dis)),_sol:[_mL = (-_c1+_dis)/(2*_c2),_mL = (-_c1-_dis)/(2*_c2)],_sol:_sol[ch]),_pA1:frfactor(subst(_sol,_pA1)),_pB1:frfactor(subst(_sol,_pB1)),_out:radcan([_pA1,_pB1]),_out)
+(%i56) comTan(C1,r1,C2,r2,ch):=commonTan(C1,r1,C2,r2,ch)
+(%i57) comTan1(C1,r1,C2,r2):=commonTan(C1,r1,C2,r2,1)
+(%i58) comTan2(C1,r1,C2,r2):=commonTan(C1,r1,C2,r2,2)
+(%i59) commonTanC(C1,r1,C2,r2,ch):=block([_mL,_x1,_y1,_x2,_y2,_pA1,_pB1,_pA2,_pC2,_v1,_v2,_Dis,_eq1,_eq2,_sol,_sol1,_sol2,_temp,_temp1,_out],_x1:C1[1],_y1:C1[2],_x2:C2[1],_y2:C2[2],putTriangle(_mL,1,r1),slideTriangle([0,0],C1),_pA1:vertexTop,_pB1:vertexLeft,putTriangle(1,1/_mL,r2),slideTriangle([0,0],C2),_pA2:vertexTop,_pC2:vertexRight,_v1:ratsimp(_pA1-_pB1),_v2:ratsimp(_pA2-_pB1),_temp:crossProd(_v1,_v2),_eq:expand(numerf(_temp)),_sol:solve(_eq,_mL),_Dis:0,if length(_sol) = 2 then block(_c2:coeff(_eq,_mL,2),_c1:coeff(_eq,_mL,1),_c0:coeff(_eq,_mL,0),_Dis:frfactor(_c1^2-4*_c2*_c0),_dis:radcan(sqrt(_Dis)),_sol:[_mL = (-_c1+_dis)/(2*_c2),_mL = (-_c1-_dis)/(2*_c2)],_sol:_sol[ch]),_pA1:frfactor(subst(_sol,_pA1)),_pB1:frfactor(subst(_sol,_pB1)),_out:[_pA1,_pB1],_out)
+(%i60) comTanC(C1,r1,C2,r2,ch):=commonTanC(C1,r1,C2,r2,ch)
+(%i61) comTanC1(C1,r1,C2,r2):=commonTanC(C1,r1,C2,r2,1)
+(%i62) comTanC2(C1,r1,C2,r2):=commonTanC(C1,r1,C2,r2,2)
+(%i63) ratden(s,x,a):=block([_sL,_lflg,_len,_j,_tmpn,_tmpd,_tmpr,_ns,_ds,_mul,_out],if not listp(s) then block(_ns:num(s),_ds:denomf(s),_ns:remainder(_ns,x^2-a),_ds:remainder(_ds,x^2-a),_ds:expand(_ds),_c1:coeff(_ds,x,1),_c0:coeff(_ds,x,0),_mul:_c1*x-_c0,_tmpn:remainder(_ns*_mul,x^2-a),_tmpd:remainder(_ds*_mul,x^2-a),_out:frfactor(_tmpn/_tmpd)),if listp(s) then block(_len:length(s),_out:[],for _j thru _len do block(_tmpr:ratden(s[j],x,a),_out:endcons(_tmpr,_out))),return(_out))
+(%i64) contCL(C,r,P1,P2):=block([_eq],_eq:crossProd(P2-P1,C-P1)^2/lenSeg2(P2-P1)-r^2,_eq:numerf(_eq),return(_eq))
+(%i65) quarter(expr,m,M):=block([_out],_out:frev(expr,sqrt(m^2+1) = (1+M^2)/(1-M^2)),_out:frev(_out,m = (2*M)/(1-M^2)),return(_out))
+(%i66) qua(expr,m,M):=quarter(expr,m,M)
+(%i67) quaL(exL,m,M):=block([_k,_tmpm,_out],_out:[],for _k thru length(exL) do block(_tmpm:qua(exL[k],m,M),_out:endcons(_tmpm,_out)),return(_out))
+(%i68) quasubs(p,m,M):=frev(p,[sqrt(m^2+1) = (1+M^2)/(1-M^2),m = (2*M)/(1-M^2)])
+(%i70) putT(m,n,r)
+(%i71) end
+(%i72) disp(eq)
+eq
+
+(%i73) disp(sol)
+sol
+
+(%i74) disp(A)
+A
+
+(%i75) disp(B)
+B
+
+(%i76) disp(C)
+C
+
+(%i77) disp(O)
+O
+
+(%i78) disp(R)
+R
+
+(%i79) disp(aA)
+aA
+
+(%i80) closefile()

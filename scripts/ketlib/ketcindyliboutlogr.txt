@@ -1,3 +1,12 @@
+// 261207
+//    Disptex changed  {,} -> \{,\}
+// 261202
+//    ParseP,Replacevar dbg
+// 261201
+//    ParseP dbg
+// 261129
+//    ParseP dbg (<-Parserep)
+//    Disptex dbd (position of **)
 // 261127
 //    Assignans changed
 //    CalcbyMset changed

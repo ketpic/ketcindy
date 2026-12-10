@@ -1,0 +1,180 @@
+//step 1
+mkcmd1():=(
+ cmdL1=concat(Mxbatch("mnr"),[
+  "putT(m,n,r)",
+  "A:vtxT; B:vtxL; C:vtxR; I:inC",
+  "AB:edgL; BC:edgB; AC:edgR",
+  "eq1:numerf(r1+r2-AB)",
+  "eq2:numerf(r2+r3-BC)",
+  "eq3:numerf(r3+r1-AC)",
+  "sol:algsys([eq1,eq2,eq3],[r1,r2,r3])",
+  "r1:frev(r1,sol)",
+  "r2:frev(r2,sol)",
+  "r3:frev(r3,sol)",
+  "make:0",
+  "end"
+ ]);
+);
+var1="A::B::C::eq1::eq2::eq3::sol::r1::r2::r3";
+
+Dispstep1():=(
+ Dispcom([-0.1,0],1,"ABCをおく");
+ Disptex(Pos,Dy*0.9,"A::B::C",opdf);
+ Dispcom([-0.1,0],1,"3円が接する連立方程式");
+ Disptex(Pos,Dy*0.9,"eq1::eq2::eq3",opdf);
+ Dispcom([-0.1,0],1,"連立方程式の解");
+ Disptex(Pos,Dy*0.9,"sol",opdf);
+ Dispcom([-0.1,0],1,"3円の半径");
+ Disptex(Pos,Dy*0.9,"r1::r2::r3",opdf);
+);
+
+Dispfig1():=(
+  fops=["Msg=n"];
+  Listplot("1",[Ap,Bp,Cp,Ap],fops);
+  Circledata("1a",[Ap,r1p],fops);
+  Circledata("1b",[Bp,r2p],fops);
+  Circledata("1c",[Cp,r3p],fops);
+  Letter([Ap,"ne","A",Bp,"nw","B",Cp,"ne","C"]);
+);
+
+//step 2
+mkcmd2():=(
+ cmdL2=concat(Mxbatch("mnr"),[
+ "A:"+A,"B:"+B,"C:"+C,
+ "r1:"+r1,"r2:"+r2,"r3:"+r3,
+ "cT12:comTan2(A,r1,B,r2)",
+ "P1:cT12[1]; Q1:cT12[2]",
+ "cT23:comTan2(B,r2,C,r3)",
+ "P2:cT23[1]; Q2:cT23[2]",
+ "cT31:comTan1(C,r3,A,r1)",
+ "P3:cT31[1]; Q3:cT31[2]",
+ "D:meetLine([P1,Q1],[P2,Q2]); D:radcan(D)",
+ "E:meetLine([P2,Q2],[P3,Q3]); E:radcan(E)",
+ "F:meetLine([P3,Q3],[P1,Q1]); F:radcan(F)",
+ "iC:meetLine([F,A],[E,C]); iC:radcan(iC)",
+ "iR:r2*(iC[1]-D[1])/(B[1]-D[1]); iR:radcan(iR)",
+ "make:1",
+ "end"
+ ]);
+);
+var2="P1::Q1::P2::Q2::P3::Q3::D::E::F::iC::iR";
+
+Dispstep2():=(
+  Dispcom([-0.1,0],1,"共通外接線P1Q1,P2Q2,P3Q3");
+//  Disptex(Pos,Dy*0.9,"P1::Q1::P2::Q2::P3::Q3");
+//  Dispcom([-0.1,0],1,"共通外接線の交点");
+  Disptex(Pos,Dy*1.1,"D::E::F");
+  Dispcom([-0.1,0],1,"DEFの内接円の中心と半径");
+  Disptex(Pos,Dy*1.2,"iC::iR");
+);
+
+Dispfig2():=(
+//  Lineplot("1",[P1p,Q1p]);
+//  Lineplot("2",[P2p,Q2p]);
+//  Lineplot("3",[P3p,Q3p]);
+  Letter([Ap,"ne","A",Bp,"nw","B",Cp,"ne","C"]);
+  Listplot("2",[Dp,Ep,Fp,Dp]);
+  Letter([Dp,"w","D",Ep,"e","E",Fp,"n","F"]);
+//  Pointdata("1",iCp,["Size=2"]);
+//  Letter(iCp,"n1e1","iC");
+//  Circledata("2",[iCp,iRp],["Color=blue"]);
+);
+
+//step3
+mkcmd3():=(
+ cmdL3=concat(Mxbatch("mnr"),[
+ "iR:"+iR,
+ "r1m:"+r1,
+ "r2m:"+r2,
+ "r3m:"+r3,
+ //"kill(r1,r2,r3)",
+ "eq1:numerf(r1m-r1)",
+ "eq2:numerf(r2m-r2)",
+ "eq3:numerf(r3m-r3)",
+ "sol:solve([eq1,eq2,eq3],[m,n,r])",
+ "len:length(sol)",
+ "sol1:sol[1]",
+ "m:frev(m,sol1); m:radcan(m)",
+ "n:frev(n,sol1); n:radcan(n)",
+ "r:frev(r,sol1); r:radcan(r)",
+ "iRr:frev(iR,sol1); iRr:radcan(iRr)",
+ "assume(t1>0,t2>0,t3>0,t>0)",
+ "iRs:frev(iRr,[r1=t1^2,r2=t2^2,r3=t3^2])",
+ "iRs:radcan(iRs)",
+ "iRs2:frev(iRs,[t3^2+t2^2+t1^2=t^2])",
+ "iRs2:frfactor(iRs2)",
+ "niR:expand(num(iRs2))",
+ "diR:expand(denom(iRs2))",
+ "c1:coeff(niR,t,1); c0:coeff(niR,t,0)",
+ "niR2:expand(niR*(-c1*t+c0))",
+ "niR2:frev(niR2,[t^2=t1^2+t2^2+t3^2])",
+ "diR2:expand(diR*(-c1*t+c0))",
+ "diR2:frev(diR2,[t^2=t1^2+t2^2+t3^2])",
+ "iR2:frfactor(niR2/diR2)",
+ "make:1",
+ "end"
+ ]);
+);
+var3="m::n::r::iRr::iRs::iRs2::niR::niR2::diR2::iR2";
+
+Dispstep3():=(
+  Dispcom([-0.1,0],1,"m,n,r,iRをr1,r2,r3で表す");
+  Disptex(Pos,Dy*0.9,"m::n::r::iRr");
+  Dispcom([-0.1,0.1],1,"$t1=\sqrt{r1},t2=\sqrt{r2},t3=\sqrt{r3}$とおく");
+  Disptex(Pos,Dy*1.5,"iRs::iRs2");
+  Dispcom([-0.1,-0.1],0.8,"$t=\sqrt{t1^2+t2^2+t3^2}$とおき分子を有理化する");
+  Disptex(Pos,Dy*0.6,"niR::niR2::diR2::iR2");
+);
+
+Dispfig3():=(
+  Dispfig1();
+  Dispfig2();
+  Pointdata("1",iCp,["Size=2"]);
+  Letter(iCp,"n1e1","iC");
+  Circledata("2",[iCp,iRp],["Color=blue"]);
+);
+
+//step5
+mkcmd5():=(
+ cmdL5=concat(Mxbatch("mnr"),[
+ "iR:"+iR,
+ "r1m:"+r1,
+ "r2m:"+r2,
+ "r3m:"+r3,
+ "eq1:numerf(r1m-r1)",
+ "eq2:numerf(r2m-r2)",
+ "eq3:numerf(r3m-r3)",
+ "sol:solve([eq1,eq2,eq3],[m,n,r])",
+ "len:length(sol)",
+ "sol1:sol[1]",
+ "m:frev(m,sol1); m:radcan(m)",
+ "n:frev(n,sol1); n:radcan(n)",
+ "r:frev(r,sol1); r:radcan(r)",
+ "iRr:frev(iR,sol1); iRr:radcan(iRr)",
+ "assume(t1>0,t2>0,t3>0,t>0)",
+ "iRs:frev(iRr,[r1=t1^2,r2=t2^2,r3=t3^2])",
+ "iRs:radcan(iRs)",
+ "iRs2:frev(iRs,[t3^2+t2^2+t1^2=t^2])",
+ "iRs2:frfactor(iRs2)",
+ "niR:expand(num(iRs2))",
+ "diR:expand(denom(iRs2))",
+ "c1:coeff(niR,t,1); c0:coeff(niR,t,0)",
+ "niR2:expand(niR*(-c1*t+c0))",
+ "niR2:frev(niR2,[t^2=t1^2+t2^2+t3^2])",
+ "diR2:expand(diR*(-c1*t+c0))",
+ "diR2:frev(diR2,[t^2=t1^2+t2^2+t3^2])",
+ "iR2:frfactor(niR2/diR2)",
+ "make:1",
+ "end"
+ ]);
+);
+var5="m::n::r::iRr::iR2";
+
+Dispstep5():=(
+  Disptex(Pos,Dy*0.9,var5);
+);
+
+Dispfig3():=(
+  Dispfig1();
+  Dispfig2();
+);

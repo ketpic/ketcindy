@@ -3,7 +3,7 @@ import sympy as sp
 import math
 
 # =========================================================
-# 大域変数（グローバル変数）の初期化
+# Global variables
 # =========================================================
 mAng = nAng = inR = None
 edgeLeft = edgL = edgeRight = edgR = edgeBottom = edgB = None
@@ -24,7 +24,7 @@ rotCenter = [sp.S(0), sp.S(0)]
 rotCS = [sp.S(1), sp.S(0)]
 
 # =========================================================
-# 式の整理・代入 (numerf, denomf, frfactor, ratev など)
+# numerf, denomf, frfactor, ratev, etc
 # =========================================================
 
 def numerf(f):
@@ -49,6 +49,21 @@ def frfactorL(fL):
     """リストの各要素にfrfactorを適用"""
     return [frfactor(f) for f in fL]
 
+def frfactorsqr(expr):
+    """
+    分数式の分子と分母それぞれを A + B*sqrt(C) の形に整理して因数分解する。
+    リスト（点の座標など）が渡された場合は要素ごとに処理する。
+    """
+    if isinstance(expr, (list, tuple)):
+        return [frfactorsqr(e) for e in expr]
+
+    frac = sp.together(expr)
+    num, den = sp.fraction(frac)
+    return factorsqr(num) / factorsqr(den)
+
+def Frfactorsqr(expr):
+    return frfactorsqr(expr)
+    
 def ratev(eq, rep):
     """代入してから式を整理 (eqがリストの場合にも対応、repは辞書またはペアのリスト)"""
     # rep が extractSqr の結果のような [[元の式, 新しい式], ...] の場合、辞書に変換
@@ -183,8 +198,8 @@ def meetLine(pts1, pts2):
     t, s = sp.symbols('t s')
     vec1 = [ (1-t)*pts1[0][0] + t*pts1[1][0], (1-t)*pts1[0][1] + t*pts1[1][1] ]
     vec2 = [ (1-s)*pts2[0][0] + s*pts2[1][0], (1-s)*pts2[0][1] + s*pts2[1][1] ]
-    eqX = vec1[0] - vec2[0]
-    eqY = vec1[1] - vec2[1]
+    eqX = numerf(vec1[0] - vec2[0])# 261202
+    eqY = numerf(vec1[1] - vec2[1])# 261202
     sol = sp.solve([eqX, eqY], [t, s], dict=True)
     if sol:
         sol_dict = sol[0]
@@ -214,6 +229,24 @@ def meetLine(pts1, pts2):
     
     # sp.cancel などの軽い約分処理だけで返す (sp.simplify は使わない)
     return [sp.cancel(numX / den), sp.cancel(numY / den)]
+
+def meetLineD(pts1, pts2):
+    a1, a2 = pts1[0][0], pts1[0][1]
+    b1, b2 = pts1[1][0], pts1[1][1]
+    c1, c2 = pts2[0][0], pts2[0][1]
+    d1, d2 = pts2[1][0], pts2[1][1]
+
+    dx1, dy1 = a1 - b1, a2 - b2
+    dx2, dy2 = c1 - d1, c2 - d2
+    det1 = a1*b2 - a2*b1
+    det2 = c1*d2 - c2*d1
+
+    den  = dx1*dy2 - dy1*dx2
+    numX = det1*dx2 - dx1*det2
+    numY = det1*dy2 - dy1*det2
+
+    return [frfactorsqr(numX/den), frfactorsqr(numY/den)]
+    #return [sp.cancel(numX/den), sp.cancel(numY/den)]
     
 def lenSeg2(p1, p2=None):
     if p2 is not None:
@@ -606,21 +639,64 @@ def factorsqr(expr):
         
     return rebuilt_expr
     
-def frfactorsqr(expr):
+# =========================================================
+# 根号の有理式化・関係式による次数下げ (sub_t, reduce_t)
+# =========================================================
+
+def subsVar(expr, rep_var, rep_sq=None, factor_flag=True):
     """
-    分数式の分子と分母それぞれを A + B*sqrt(C) の形に整理して因数分解する。
-    分母または分子の一方にしか sqrt がない場合でも安全に処理される。
-    リスト（点 P の座標など）が渡された場合、各要素に対して処理を行う。
-    複数の sqrt が含まれる場合にも対応。
-    """
-    # リストが渡された場合は要素ごとに処理
-    if isinstance(expr, list):
-        return [frfactorsqr(e) for e in expr]
-        
-    # cancel（約分）はルートを含む式を壊すリスクがあるため、
-    # together（安全な通分）のみを行ってから分子・分母に分ける
-    frac = sp.together(expr)
-    num, den = sp.fraction(frac)
+    式またはリストに対し、根号置換(rep_sq) → 変数置換(rep_var) の順に代入して整理する。
     
-    # 分子、分母それぞれに factorsqr を適用して分数に戻す
-    return factorsqr(num) / factorsqr(den)
+    引数:
+      expr        : 対象の数式、またはリスト・タプル（入れ子可）
+      rep_var     : 変数の置換辞書（例: {m: mt, n: nt, r: rt}）
+      rep_sq      : 根号の置換辞書（省略可。指定時は rep_var より先に適用）
+      factor_flag : True なら frfactor で因数分解、False なら sp.cancel で約分のみ
+    戻り値:
+      置換・整理された数式、または元の構造を保ったリスト
+    """
+    if isinstance(expr, (list, tuple)):
+        return [subsVar(e, rep_var, rep_sq, factor_flag) for e in expr]
+
+    e = expr
+    if rep_sq:
+        e = e.subs(rep_sq)
+    if rep_var:
+        e = e.subs(rep_var)
+
+    return frfactor(e) if factor_flag else sp.cancel(e)
+
+
+def reduceRvar(expr, rel, var, factor_coeffs=True):
+    """
+    関係式 rel = 0 を用いて、有理式の分子・分母を変数 var について次数下げ・約分する。
+    
+    引数:
+      expr          : 対象の数式、またはリスト・タプル（入れ子可）
+      rel           : 次数下げに使う関係式（例: t**2 - (t1**2 + t2**2 + t3**2)）
+      var           : 次数を下げたい変数（例: t）
+      factor_coeffs : True なら分子・分母を var の多項式として各係数を個別に因数分解
+                      False なら frfactor(num / den) で整理
+    戻り値:
+      次数下げ・整理された数式、または元の構造を保ったリスト
+    """
+    if isinstance(expr, (list, tuple)):
+        return [reduceRvar(e, rel, var, factor_coeffs) for e in expr]
+
+    num, den = sp.fraction(sp.together(expr))
+    num = sp.rem(sp.expand(num), rel, var)
+    den = sp.rem(sp.expand(den), rel, var)
+
+    if not factor_coeffs:
+        return frfactor(num / den)
+
+    num, den = sp.fraction(sp.cancel(num / den))
+
+    def _factor_poly(poly_expr):
+        p = sp.Poly(sp.expand(poly_expr), var)
+        res = sp.S(0)
+        for deg, coeff in p.terms():
+            res += sp.factor(coeff) * (var ** deg[0])
+        return res
+
+    return _factor_poly(num) / _factor_poly(den)

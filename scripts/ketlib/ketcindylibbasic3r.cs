@@ -14,7 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //
 
-println("ketcindylibbasic3[20261027] loaded");
+println("ketcindylibbasic3[20261210] loaded");
 
 //help:start();
 
@@ -2366,8 +2366,23 @@ Totexform(strorg):=( //250726
     tmp3=tmp_(-1)_2;
     tmp=select(tmp,#_2==-tmp3);
     tmp=tmp_(-1)_1;
-    tmp1=substring(tmp1,0,tmp-1)+"fr("+
-           substring(tmp1,tmp,length(tmp1)-1)+",";
+    tmp4=tmp-1;
+    flg=1;
+    while((tmp4>0)&(flg==1),
+      if(indexof("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ^_",
+           substring(tmp1,tmp4-1,tmp4))>0,
+        tmp4=tmp4-1;
+      ,
+        flg=0;
+      );
+    );
+    if(tmp4<tmp-1,
+      tmp1=substring(tmp1,0,tmp4)+"fr("+
+             substring(tmp1,tmp4,length(tmp1))+",";
+    ,
+      tmp1=substring(tmp1,0,tmp-1)+"fr("+
+             substring(tmp1,tmp,length(tmp1)-1)+",";
+    );
     tmp=Bracket(tmp2);
     tmp=select(tmp,#_2==-1);
     tmp=tmp_1_1;
@@ -2417,12 +2432,12 @@ Totexform(strorg):=( //250726
           ); //210901to
           out=replace(rep_2_1,"xx",tmp1);
         );
-       if(nn==2,
+        if(nn==2,
           tmp1=substring(out,plv_1_1,clv_1_1-1);
           tmp2=substring(out,clv_1_1,length(out)-1);
-		  if(indexof(out,"int(")>0, //231227from
-		    if((length(tmp2)>0)&(substring(tmp2,0,1)!="d"),
-			  tmp2="d"+tmp2;
+          if(indexof(out,"int(")>0, //231227from
+            if((length(tmp2)>0)&(substring(tmp2,0,1)!="d"),
+              tmp2="d"+tmp2;
             );
           ); //231227to
           if(contains(parL,fun), //210901from
@@ -2450,9 +2465,9 @@ Totexform(strorg):=( //250726
             tmp3=Addpar(tmp3); //211029
           ); //210901to
           tmp4=substring(out,clv_3_1,length(out)-1);
-		  if(indexof(out,"int(")>0, //231227from
-		    if((length(tmp4)>0)&(substring(tmp4,0,1)!="d"),
-			  tmp4="d"+tmp4;
+          if(indexof(out,"int(")>0, //231227from
+            if((length(tmp4)>0)&(substring(tmp4,0,1)!="d"),
+              tmp4="d"+tmp4;
             );
           );//231227to
           tmp=replace(rep_2_4,"xx",tmp1);
@@ -2471,153 +2486,6 @@ Totexform(strorg):=( //250726
   out;
 );
 ////%Totexform end////
-
-////%Totexformjs start////
-Totexformjs(str):=( //251018
-//help:Totexformjs("fr(2,3)");
-  regional(out);
-  out=Totexform(str);
-  out=replace(out,"\displaystyle \frac","\dfrac");
-  out;
-);
-////%Totexformjs end////
-
-////%Addasterisk start////
-Addasterisk(strorg):=(
-//help:Addasterisk("ax^2+bx+c");
-  regional(str,out,sgnL,numL,alphaL,numalpha,ctr,
-      pre,now,tmp,tmp1,tmp2);
-  str=Removespace(strorg);
-  str=replace(str,"  ","*");
-  sgnL=["+","-","*","/","^"];
-  numL=append(apply(0..9,text(#)),"."); //210226
-  tmp1=32..126;
-  tmp=(65..90)++(97..122);
-  tmp1=remove(tmp1,tmp);
-  alphaL=apply(tmp,unicode(text(#),base->10));
-  numalpha=numL++alphaL;
-  out=""; pre="@";
-  while(length(str)>0,
-    now=str_1;
-    str=substring(str,1,length(str));
-    if(now=="#",
-      if(contains(numalpha++[")"],pre),out=out+"*");
-      tmp=indexof(str,"#");
-      out=out+"#"+substring(str,0,tmp-1);
-      str=substring(str,tmp,length(str));
-    );    
-    if(contains(numL,now),
-      if(contains(alphaL++[")"],pre),out=out+"*");
-    );
-    if(contains(alphaL++["("],now),
-      if(contains(numalpha++[")"],pre),out=out+"*");
-    );
-    out=out+now;
-    pre=now;
-  );
-  out;
-);
-////%Addasterisk end////
-
-////%Tomaxform start//// 210821debugged
-Tomaxform(str):=(
-//help:Tomaxform("[comment]2cos(pi)");
-  regional(plv,funL,repL,out,sub,head,flg,rep,fun,pre,post,ctr,clv,nn,
-      sharpL,tmp,tmp1,tmp2,tmp3,tmp4);
-  repL=[ //190515from
-    ["fr(",["","((xx)/(yy))"]], //220505
-    ["log(",["{log}(xx)","{log}(yy)/{log}(xx)"]], //240226
-    ["sq(",["{sqrt}(xx)","(yy)^(1/(xx))"]], //240226
-    ["po",["","(xx)^(yy)"]],
-    ["sin(",["{sin}(xx)","{sin}(yy)^(xx)"]], //240226
-    ["cos(",["{cos}(xx)","{cos}(yy)^(xx)"]], //240226
-    ["tan(",["{tan}(xx)","{tan}(yy)^(xx)"]], //240226
-    ["|(",["{abs}(xx)"]], //210902
-    ["pi(",["{%pi}()"]]
-  ];
-  if(isstring(str),out=replace(str,"!",""), out=format(str,6)); //211118
-  out=replace(out," ",""); //220617
-  out=replace(out,"tfr(","fr(");//230505
-  out=replace(out,"tfr(","fr(");//230505
-  out=replace(out,"(cross)","*"); //220615
-  out=replace(out,"dot()","*");//230505
-  tmp=Bracket(out,"[]"); //210908from
-  while(length(tmp)>0,
-    tmp1=tmp_1_1;
-    tmp2=tmp_2_1;
-    out=substring(out,0,tmp1-1)+substring(out,tmp2,length(out));
-    tmp=Bracket(out,"[]");
-  ); //210908to
-  out=replace(out,"pi","pi()"); //210805
-  tmp=Indexall(out,"|"); //210902from
-  forall(1..(length(tmp)/2),
-    tmp2=tmp_(2*#);
-    tmp1=substring(out,0,tmp2-1)+")";
-    out=tmp1+substring(out,tmp2,length(out));
-  );
-  out=replace(out,"|","|(");//210902to
-  out=Removespace(out);
-  head="";
-  flg=0;
-  plv=Bracket(out,"()");
-  if(length(plv)>0,
-    if(plv_1_2==0,
-      head=substring(out,0,plv_1_1);
-      out=substring(out,plv_1_1,length(out));
-      if(substring(out,0,1)=="*",out=substring(out,1,length(out)));
-      plv=Bracket(out,"()");
-    );
-  );
-  sharpL=[];
-  ctr=1;
-  if(flg==0,
-    forall(repL,rep,
-      fun=rep_1;
-      tmp=indexof(out,fun);
-      while((tmp>0)&(ctr<100),
-        pre=substring(out,0,tmp-1);
-        out=substring(out,tmp-1,length(out));
-        plv=Bracket(out,"()");
-        tmp=select(plv,#_2==-1);
-        tmp=tmp_1;
-        post=substring(out,tmp_1,length(out));
-        out=substring(out,0,tmp_1);
-        clv=Getlevel(out);
-        clv=select(clv,#_2==1);
-        nn=length(clv)+1;
-        if(nn==1,
-          tmp1=substring(out,plv_1_1,length(out)-1);
-
-          out=replace(rep_2_1,"xx",tmp1);
-        );
-        if(nn==2,
-          tmp1=substring(out,plv_1_1,clv_1_1-1);
-          tmp2=substring(out,clv_1_1,length(out)-1);
-          tmp=replace(rep_2_2,"xx",tmp1);
-          out=replace(tmp,"yy",tmp2);
-        );
-        out=pre+out+post;
-        tmp1=indexof(out,"{");
-        tmp2=indexof(out,"}");
-        sub=substring(out,tmp1,tmp2-1);
-        tmp="#"+text(ctr)+"#";
-        out=substring(out,0,tmp1-1)+tmp+substring(out,tmp2,length(out));
-        sharpL=append(sharpL,[tmp,sub]);
-        tmp=indexof(out,fun);
-        ctr=ctr+1;
-      );
-    );
-  );
-  out=Addasterisk(out);
-  out=replace(out,"()","");
-  forall(reverse(sharpL),
-    out=replace(out,#_1,#_2);
-  );
-  out=replace(head+out,"{",""); //230520
-  out=replace(out,"e^","(exp(1))^"); //220610
-  out;
-);
-////%Tomaxform end////
 
 ////%Toalgeform start////  260919added
 Toalgeform(str):=(

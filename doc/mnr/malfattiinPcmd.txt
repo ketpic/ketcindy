@@ -1,0 +1,220 @@
+//step 1
+mkcmd1():=(
+ cmdL1=[
+  "mnr.putT(m,n,r)",
+  "A,B,C=mnr.vtxT, mnr.vtxL, mnr.vtxR",
+  "AB,BC,AC=mnr.edgL, mnr.edgB, mnr.edgR",
+  "eq1=mnr.numerf(r1+r2-AB)",
+  "eq2=mnr.numerf(r2+r3-BC)",
+  "eq3=mnr.numerf(r3+r1-AC)",
+  "sol=sp.solve([eq1,eq2,eq3],[r1,r2,r3],dict=True)",
+  "r1,r2,r3 = sol[0][r1],sol[0][r2],sol[0][r3]",
+  "r1,r2=mnr.frfactor(r1), mnr.frfactor(r2)",
+  "r3=mnr.frfactor(r3)",
+  "make=1",
+  "end"
+ ];
+);
+var1="A::B::C::eq1::eq2::eq3::sol::r1::r2::r3";
+use1="m::n::r::r1::r2::r3::eq1::eq2::eq3::sol";
+//use1="m::n::r";
+//6.07 sec
+
+Dispstep1():=(
+  Dispcom([-0.1,0.5],0,"ABCをおく",opdsb);
+  Dispcom([0.5,0.5],0.8,"mnr.putT(m,n,r)",opdsb);
+  Disptex(Pos,Dy*0.7,"A::B::C");
+  Dispcom([-0.1,0],0,"3円が接する連立方程式",opdsb);
+  Dispcom([0.5,0.5],0.7,"eq1=mnr.numerf(r1+r2-AB),",opdsb);
+  Disptex(Pos,Dy*0.7,"eq1::eq2::eq3");
+  Pos_2=Pos_2+0.2;
+  Dispcom([-0.1,0.5],0.2,"連立方程式の解",opdsb);
+  Dispcom([0.5,0.5],0.8,
+  "sol=sp.solve([eq1,eq2,eq3],[r1,r2,r3],dict=True)",opdsb);
+  Disptex(Pos,Dy*0.9,"sol");
+  Pos_2=Pos_2-0.2;  
+  Dispcom([-0.1,0.2],0.8,"3円の半径",opdsb);
+  Disptex(Pos,Dy*1.1,"r1::r2::r3");
+);
+
+Dispfig1():=(
+  Parsep("m::n::r","A::B::C::I::r1::r2::r3");
+  Listplot("1",[Ap,Bp,Cp,Ap],["dr"]);
+  Circledata("1a",[Ap,r1p]);
+  Circledata("1b",[Bp,r2p]);
+  Circledata("1c",[Cp,r3p]);
+  Letter([Ap,"ne","A",Bp,"nw","B",Cp,"ne","C"]);
+);
+
+//step 2
+mkcmd2():=(
+ cmdL2=[
+  "A="+A,"B="+B,"C="+C,
+  "r1="+r1,"r2="+r2,"r3="+r3,
+
+  "sm, sn, sp_mn = sp.symbols('sm sn sp_mn', positive=True)",
+  "S_expr = (sm**2 + sn**2)*(1 - sm**2*sn**2)",
+  "S_poly = sp.Poly(S_expr, sm, sn)",
+  "rep_fwd = {",
+  "  sp.sqrt(m*n): sm*sn,",
+  "  sp.sqrt(-m*(m+n)*(m*n-1)): sm*sp_mn,",
+  "  sp.sqrt(sp.expand(-m*(m+n)*(m*n-1))): sm*sp_mn,",
+  "  sp.sqrt(-n*(m+n)*(m*n-1)): sn*sp_mn,",
+  "  sp.sqrt(sp.expand(-n*(m+n)*(m*n-1))): sn*sp_mn,",
+  "  sp.sqrt(m): sm,",
+  "  sp.sqrt(n): sn",
+  "}",
+
+  // (sm, sn, sp_mn) へ変換（r=1 に固定）
+  "def to_alg(expr):",
+  "  if isinstance(expr, (list, tuple)): return [to_alg(e) for e in expr]",
+  "  return expr.subs(rep_fwd).subs({m: sm**2, n: sn**2, r: 1})",
+
+  // 分母の sp_mn を有理化し、2変数 (sm, sn) のみで高速GCD約分
+  "def reduce_alg(expr):",
+  "  if isinstance(expr, (list, tuple)): return [reduce_alg(e) for e in expr]",
+  "  num, den = sp.fraction(sp.together(expr))",
+  "  def to_lin(pe):",
+  "    p = sp.Poly(pe, sp_mn)",
+  "    a, b = sp.S(0), sp.S(0)",
+  "    for (deg,), c in p.terms():",
+  "      q, rem_d = divmod(deg, 2)",
+  "      term = c * (S_expr**q)",
+  "      if rem_d == 0: a += term",
+  "      else: b += term",
+  "    return sp.Poly(a, sm, sn), sp.Poly(b, sm, sn)",
+  "  a1, b1 = to_lin(num)",
+  "  a2, b2 = to_lin(den)",
+  "  if not b2.is_zero:",
+  "    nr = a1*a2 - b1*b2*S_poly",
+  "    ni = b1*a2 - a1*b2",
+  "    nd = a2*a2 - b2*b2*S_poly",
+  "  else:",
+  "    nr, ni, nd = a1, b1, a2",
+  "  g = sp.gcd(sp.gcd(nr, ni), nd)",
+  "  if not g.is_one:",
+  "    nr = sp.exquo(nr, g)",
+  "    ni = sp.exquo(ni, g)",
+  "    nd = sp.exquo(nd, g)",
+  "  return (nr.as_expr() + ni.as_expr()*sp_mn) / nd.as_expr()",
+
+  // 最後に元の m, n, r, sqrt(...) へ戻す
+  "rep_back = {sm: sp.sqrt(m), sn: sp.sqrt(n), sp_mn: sp.sqrt(m+n)*sp.sqrt(1-m*n)}",
+  "def from_alg(expr):",
+  "  if isinstance(expr, (list, tuple)): return [from_alg(e) for e in expr]",
+  "  return r * expr.subs(rep_back)",
+
+  "cT12 = mnr.comTan1(A, r1, B, r2)",
+  "P1, Q1 = mnr.frfactorsqr(cT12)",
+  "cT23 = mnr.comTan2(B, r2, C, r3)",
+  "P2, Q2 = mnr.frfactorsqr(cT23)",
+  "cT31 = mnr.comTan2(C, r3, A, r1)",
+  "P3, Q3 = mnr.frfactorsqr(cT31)",
+
+  // 最初に1回だけ変換し、すべて meetLineD + reduce_alg で計算
+  "Aa, Ba, Ca, r2a = to_alg(A), to_alg(B), to_alg(C), to_alg(r2)",
+  "P1a, Q1a = to_alg(P1), to_alg(Q1)",
+  "P2a, Q2a = to_alg(P2), to_alg(Q2)",
+  "P3a, Q3a = to_alg(P3), to_alg(Q3)",
+
+  "Da = reduce_alg(mnr.meetLineD([P1a, Q1a], [P2a, Q2a]))",
+  "Ea = reduce_alg(mnr.meetLineD([P2a, Q2a], [P3a, Q3a]))",
+  "Fa = reduce_alg(mnr.meetLineD([P3a, Q3a], [P1a, Q1a]))",
+  "iCa = reduce_alg(mnr.meetLineD([Fa, Aa], [Ea, Ca]))",
+  "iRa = reduce_alg(r2a*(iCa[1] - Da[1])/(Ba[1] - Da[1]))",
+
+  "D, E, F, iC, iR = from_alg(Da), from_alg(Ea), from_alg(Fa), from_alg(iCa), from_alg(iRa)",
+  "make=3",
+  "end"
+ ];
+);
+var2="A::B::C::D::E::F::iC::iR";
+use2="m::n::r::r1::r2::r3::P1::Q1::P2::Q2::P3::Q3";
+//25.05 sec
+
+Dispstep2():=(
+  Dispcom([-0.1,0],1,"共通外接線P1Q1,P2Q2,P3Q3");
+//  Disptex(Pos,Dy*0.9,"P1::Q1::P2::Q2::P3::Q3");
+  Dispcom([-0.1,0],1,"共通外接線の交点",opdsb);
+Pos_2=Pos_2-1;
+  Disptex(Pos,Dy*1.1,"D::E::F");
+//  Dispcom([-0.1,0],1,"DEFの内接円の中心と半径",opdsb);
+  Disptex(Pos,Dy*1.2,"iC::iR");
+);
+
+Dispfig2():=(
+  Listplot("2",[Dp,Ep,Fp,Dp]);
+  Circledata("2",[iCp,iRp],opdb);
+  Letter([Dp,"w","D",Ep,"e","E",Fp,"n","F"]);
+);
+
+//Step 3
+mkcmd3():=(
+ cmdL3=[
+  "iR="+iR,
+  "iR = sp.nsimplify(iR, rational=True)",   // ← ★この1行を追加（3/2 の小数化を防ぐ）
+
+  // 1. m, n, r を r1, r2, r3 で解く
+  "r1, r2, r3 = sp.symbols('r1 r2 r3', positive=True)",
+  "r1m = -r*(m + n)/(m*n - 1)",
+  "r2m = r/m",
+  "r3m = r/n",
+  "eq1 = mnr.numerf(r1m - r1)",
+  "eq2 = mnr.numerf(r2m - r2)",
+  "eq3 = mnr.numerf(r3m - r3)",
+  "sol = sp.solve([eq1, eq2, eq3], [m, n, r])",
+  "sol1 = sol[1]",
+
+  "rep_mnr = {m: sol1[0], n: sol1[1], r: sol1[2]}",
+  "m = mnr.frfactor(sol1[0])",
+  "n = mnr.frfactor(sol1[1])",
+  "r = mnr.frfactor(sol1[2])",
+  "iRr = sp.powsimp(iR.subs(rep_mnr), force=True)",
+
+  // 2. t1=sqrt(r1), t2=sqrt(r2), t3=sqrt(r3) とおく
+  "t1, t2, t3, t = sp.symbols('t1 t2 t3 t', positive=True)",
+  "rep_t = {r1: t1**2, r2: t2**2, r3: t3**2}",
+  "iRs = sp.together(iRr.subs(rep_t))",
+  "iRs = sp.powsimp(iRs, force=True)",
+  "iRs = sp.cancel(iRs)",
+
+  // 3. t = sqrt(t1^2 + t2^2 + t3^2) とおいてルートを外す
+  "iRs2 = iRs.subs(t1**2 + t2**2 + t3**2, t**2)",
+  "iRs2 = iRs2.subs(-t1**2/t**2 + 1, (t2**2 + t3**2)/t**2)",
+  "iRs2 = sp.powsimp(sp.expand(iRs2), force=True)",  // ← ★expand を追加して根号を確実に結合
+  "iRs2 = mnr.frfactor(iRs2)",
+
+  // 4. 分子を有理化して最終形 iR2 を導く
+  "niR, diR = sp.fraction(iRs2)",
+  "niR = sp.expand(niR)",
+  "diR = sp.expand(diR)",
+  "c1 = niR.coeff(t, 1)",
+  "c0 = niR.coeff(t, 0)",
+  "niR2 = sp.factor(sp.expand(niR*(-c1*t + c0)).subs(t**2, t1**2 + t2**2 + t3**2))",
+  "diR2 = sp.factor(sp.expand(diR*(-c1*t + c0)).subs(t**2, t1**2 + t2**2 + t3**2))",
+  "iR2 = mnr.frfactor(niR2 / diR2)",
+
+  "make=2",
+  "end"
+ ];
+);
+var3="m::n::r::iRr::iRs::iRs2::niR::niR2::diR2::iR2";
+use3="m::n::r::r1::r2::r3::eq1::eq2::eq3::sol";
+//6.51 sec iR 191
+
+Dispstep3():=(
+  Dispcom([-0.1,0],0.6,"m,n,rをr1,r2,r3で表す",opdsb);
+//  Disptex(Pos,Dy*0.9,"m::n::r");
+  Disptex(Pos,Dy*1.3,"m::n::r::D::E::F");
+//  Dispcom([-0.1,0.1],1,"$t1=\sqrt{r1},t2=\sqrt{r2},t3=\sqrt{r3},t=\sqrt{t1^2+t2^2+t3^2}$とおく",opdsb);
+//  Disptex(Pos,Dy*1.5,"iRs::iRs2");
+  Disptex(Pos,Dy*1,"niR::niR2::diR2::iR2");
+);
+
+Dispfig3():=(
+  Dispfig1();
+  Listplot("3",[Dp,Ep,Fp,Dp]);
+  Circledata("3",[iCp,iR2p],opdb);
+  Letter([Dp,"w","D",Ep,"e","E",Fp,"n","F"]);
+);
+

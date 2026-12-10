@@ -14,7 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //
 
-println("ketcindylibout[20261127] loaded");
+println("ketcindylibout[20261207] loaded");
 
 //help:start();
 
@@ -2329,14 +2329,16 @@ CalcbyMset(var,ans,cmdL,oporg):=(
 );
 ////%CalcbyMset end////
 
-////%Assignans start//////261127
-Assignans(fileorg):=(
+////%Assignans start////
+Assignans(fileorg):=Assignans(fileorg,"");
+Assignans(fileorg,num):=(
 //help:Assignans(Cdyname(),1);
   regional(file,ans1L,tmp);
-  file=fileorg;
-  if(indexof(file,".")==0,
-    file=file+".txt";
+  file=replace(fileorg,".txt",""); //261130from
+  if(indexof(file,"ans")==0,
+    file=file+"ans";
   );
+  file=file+num+".txt"; //261130to
   ans1L=Readlines(Dirwork,file); 
   forall(ans1L,
     tmp=Strsplit(#,"="); //261103from
@@ -2498,6 +2500,7 @@ CalcbyP(name,var,use,cmd,optionorg):=(
 //    "# -*- coding: utf-8 -*-",
     "import sys",
     "sys.path.append("+Dqq(tmp)+")",
+    "from sympy import sqrt",
     "import sympy as sp",
     "import mnr"
   ];
@@ -2662,7 +2665,8 @@ CalcbyPset(name,var,use,cmd,optionorg):=CalcbyP(name,var,use,cmd,optionorg);
 ////%Replacevar start////
 Replacevar(str,org,ext):=(
 //help:Replacevar(str,"m::n::r","p");
-  regional(out,orgL,frm,rep,flg,nL,nr,alnu,nn,tmp,tmp1,tmp2);
+  regional(out,orgL,frm,rep,len,nL,nr,
+    alnu,nn,tmp1,tmp2);
   tmp1=concat(48..57,65..90);
   tmp1=concat(tmp1,97..122);
   tmp1=append(tmp1,95);
@@ -2670,81 +2674,54 @@ Replacevar(str,org,ext):=(
   out=str;
   orgL=Strsplit(org,"::");
   forall(1..(length(orgL)),nr,
-    frm=orgL_nr; rep=frm+ext;
+    frm=orgL_nr;
+    rep=frm+ext;
+    len=length(frm);
     nL=Indexall(out,frm);
-    forall(nL,nn,
-      flg=0;
+    forall(reverse(nL),nn,
       if(nn==1,
-        if(!contains(alnu,out_(nn+1)),
-          flg=1;
-        );
+        tmp1=true;
       ,
         tmp1=!contains(alnu,out_(nn-1));
-        if(nn<length(out),
-          tmp2=!contains(alnu,out_(nn+1));
-        ,
-          tmp2=true;
-        );
-        if(tmp1 & tmp2,
-          flg=1;
-        );
       );
-      if(flg==1,out_nn="$");
+      if(nn+len-1<length(out),
+        tmp2=!contains(alnu,out_(nn+len));
+      ,
+        tmp2=true;
+      );
+      if(tmp1 & tmp2,
+        out=substring(out,0,nn-1)+
+           rep+substring(out,nn-1+len,length(out));
+      );
     );
-    out=replace(out,"$",rep);
   );
   out;
 );
 ////%Replacevar end////
 
-////%Parsesp start////
-Parsesp(rep,var):=Parsesp(rep,var,"p");
-Parsesp(rep,var,ext):=(
-//help:Parsesp("m::n::r","A::B","p");
-  regional(rL,vL,rLp,vLp,nv,tmp,tmp1,tmp2,tmp3);
-  rL=Strsplit(rep,"::");
-  vL=Strsplit(var,"::");
-  rLp=apply(rL,#+ext);
-  println(rLp);
-  vLp=apply(vL,#+ext);
-  tmp=apply(rLp,parse(#));
-  forall(1..(length(vL)),nv,
-    tmp1=vL_nv;
-    tmp2=parse(tmp1);
-    tmp2=replace(tmp2,"**","^"); //261028
-    forall(1..(length(rL)),
-      tmp2=replace(tmp2,rL_#,rLp_#);
-    );
-    tmp3=parse(tmp2);
-    tmp=vLp_nv+"="+format(tmp3,6)+";";
-    parse(tmp);
-  );
-);
-////%Parsesp end////
-
-////%Parserep start////
-Parserep(rep,var):=Parserep(rep,var,"p");
-Parserep(rep,var,ext):=(
-//help:Parserep("m::n::r","A::B"[,"p"]);
+////%Parsep start////
+Parsep(rep,var):=Parsep(rep,var,"p");
+Parsep(rep,var,ext):=(
+//help:Parsep("m::n::r","A::B"[,"p"]);
 //help:Parsep("m::n::r","A::B");
-  regional(rL,vL,rLp,vLp,nv,tmp,tmp1);
+  regional(rL,vL,rLp,vLp,nv,tmp,tmp1,tmp2);
   rL=Strsplit(rep,"::");
   vL=Strsplit(var,"::");
   rLp=apply(rL,#+ext);
   vLp=apply(vL,#+ext);
   forall(1..(length(vL)),nv,
-    tmp=parse(vL_nv);
-    tmp=replace(tmp,"**","^"); //261028
-    forall(1..(length(rL)),
-      tmp=Replacevar(tmp,rL_#,ext); //261123
+    tmp1=parse(vL_nv);
+    tmp1=replace(tmp1,"**","^"); //261028
+//    tmp1=Replacevar(Dqq(tmp1),rep,ext);
+    forall(1..(length(rL)), //261201[3lines]
+      tmp1=Replacevar(tmp1,rep,ext);
     );
-    tmp1=parse(tmp);
-    tmp=vLp_nv+"="+format(tmp1,6)+";";
+    tmp2=parse(tmp1);
+    tmp=vLp_nv+"="+format(tmp2,6)+";";
     parse(tmp);
   );
 );
-////%Parserep end////////
-
+////%Parsep end////////
 
 ////%AssignansP start//////261031
 AssignansP(name):=AssignP(name,Cdyname()+"ansp"); 
@@ -6956,8 +6933,10 @@ Disptex(pos,dy,lineorg,nameorg,op):=(
  );
  forall(1..(length(nameL)),nn,
    name=nameL_nn;
-   tmp=parse(name);//261021[3lines]
+   tmp=parse(name);//261129[3lines]
    tmp=replace(tmp,"**","^");
+   tmp=replace(tmp,"{","\{");//261207[2lines]
+   tmp=replace(tmp,"}","\}");
    tmp=Totexform(tmp);
    if(!isstring(tmp),tmp=format(tmp,12));
    if(length(line)>0,

@@ -1,3 +1,5 @@
+// 261210
+//    Totexform dbg
 // 261027
 //    Parsevv, Parsesp moved to out
 // 261024 Parsevp added

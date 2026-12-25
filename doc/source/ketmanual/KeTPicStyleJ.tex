@@ -1,34 +1,34 @@
-\documentclass[a4j,12pt,dvipdfmx]{ujarticle}
-%\documentclass[papersize,a4paper,12pt]{article}
-%\usepackage{ketpic,ketlayer}
-\usepackage{ketpic2e,ketlayer2e}% kubo231111
+% !TEX program = lualatex
+\documentclass[a4paper,12pt]{ltjsarticle}
+
+\usepackage{pict2e}
+\usepackage{ketpic2e,ketlayer2e}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx,color}
 \usepackage{wrapfig}
-%\usepackage[dvipdfmx,bookmarks=false,colorlinks=true,linkcolor=blue]{hyperref}
-\usepackage[bookmarks=false,colorlinks=true,linkcolor=blue]{hyperref}
-\setmargin{20}{20}{15}{25}
 \usepackage{setspace}
 \usepackage{comment}
 \usepackage{bm,enumerate}
-\usepackage[dvipdfmx]{pict2e}% kubo231109
 
-\newcommand{\tab}[2][50mm]{% % \tabの定義でzwを㎜に変換した。
+\setmargin{20}{20}{15}{25}
+
+\usepackage[bookmarks=false,colorlinks=true,linkcolor=blue]{hyperref}
+
+\newcommand{\tab}[2][50mm]{%
 \noindent
-\hspace*{6.7mm}\Ltab{#1 }{{\tt #2}}% % 使用法を考えて書体\tt（タイプライタ体）を指定した。 
+\hspace*{6.7mm}\Ltab{#1 }{{\tt #2}}%
 }
 
 \newcommand{\bs}{$\backslash$}
 
 \newcommand{\br}[1]{\{#1\}}
 
-\newenvironment{cmd}[2]{% "Command List" を"コマンド一覧"にした。
+\newenvironment{cmd}[2]{%
 \hypertarget{#2}{}
 \begin{center}{\bf\large #1}\end{center}
 \begin{description}
 }{
 \end{description}
-%\begin{flushright} \hyperlink{functionlist}{$\Rightarrow$Command List}\end{flushright}
 \begin{flushright} \hyperlink{functionlist}{$\Rightarrow$コマンド一覧}\end{flushright}
 }
 
@@ -42,12 +42,12 @@
 \item[\Ltab{15mm}{#1}]
 }
 
-\newcommand{\Chuu}[1][6.7mm]{% \chuu の15zwより狭い\Chuuは，6.7mm
+\newcommand{\Chuu}[1][6.7mm]{%
 \Ltab{#1}{}※ %
 }
 
-
 \西暦
+
 
 \begin{document}
 \title{{\bf\huge ketpic.sty と ketlayer.sty}}

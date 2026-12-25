@@ -1,19 +1,21 @@
-\documentclass[papersize,a4paper,10pt,uplatex]{jsarticle}
+% !TEX program = lualatex
+\documentclass[a4paper,10pt]{ltjsarticle}
+
 \usepackage{pict2e}
-\usepackage{ketpic,ketlayer}
+\usepackage{ketpic2e,ketlayer2e}
 \usepackage{amsmath}
-% \usepackage{amsmath,newtxmath}
-\usepackage[dvipdfmx]{graphicx,color}
+\usepackage{graphicx}
+\usepackage{xcolor}
 \usepackage{enumerate,bm}
 \usepackage{wrapfig}
-\usepackage{jsverb}
-\usepackage[dvipdfmx,bookmarks=false,colorlinks=true,linkcolor=blue]{hyperref}
-\setmargin{20}{20}{15}{25}
 \usepackage{setspace}
 \usepackage{comment}
-\setcounter{tocdepth}{3}
-\usepackage{pgf}
 \usepackage{tikz}
+
+\setmargin{20}{20}{15}{25}
+\setcounter{tocdepth}{3}
+
+\usepackage[bookmarks=false,colorlinks=true,linkcolor=blue]{hyperref}
 
 
 \begin{document}
@@ -969,34 +971,34 @@ Cinderellaの作図ツールで２点ABをとっておく。
 （２）Arrowhead(点または位置比 , プロットデータ, options)
 \item[機能]点に矢じりだけを描く（optionはSetarrowと同じ）
 \item[説明]（１）指定された位置に，指定された方向を向いた矢じりだけを描く。\\
-\hspace*{2.5zw}点は座標または幾何要素名。方向は原点から見て座標[a,b]の方向。
+\hspace*{2.5\zw}点は座標または幾何要素名。方向は原点から見て座標[a,b]の方向。
 
 
 （２）プロットデータ（曲線）を指定したときは，曲線上の点に矢じりをつける。
 
-\hspace*{2.5zw}曲線には向きがあり，それによって矢じりの向きが決まる。\\
-\hspace*{2.5zw}"Invert(曲線名)" とすると反対向きの矢じりになる。\\
-\hspace*{2.5zw}曲線の向きとは，曲線を描くときの順序で，プロットデータの順序でもある。\\
-\hspace*{2.5zw}プロットデータの最後の点は``Ptend(曲線名)''で得られるので，
+\hspace*{2.5\zw}曲線には向きがあり，それによって矢じりの向きが決まる。\\
+\hspace*{2.5\zw}"Invert(曲線名)" とすると反対向きの矢じりになる。\\
+\hspace*{2.5\zw}曲線の向きとは，曲線を描くときの順序で，プロットデータの順序でもある。\\
+\hspace*{2.5\zw}プロットデータの最後の点は``Ptend(曲線名)''で得られるので，
 ``Arrowhead(Ptend(曲線名)``曲線名'')''\\
-\hspace*{2.5zw}で，矢じりがプロットデータの端点に追加される。\\
-\hspace*{2.5zw}位置比は曲線上の位置を表す比率（0から1）。\\
-\hspace*{3.5zw}例えば，分割数が50で位置比が0.3のとき　\verb|1+50*0.3=2.5|\\
-\hspace*{4.5zw}2番目と3番目の点の中点
+\hspace*{2.5\zw}で，矢じりがプロットデータの端点に追加される。\\
+\hspace*{2.5\zw}位置比は曲線上の位置を表す比率（0から1）。\\
+\hspace*{3.5\zw}例えば，分割数が50で位置比が0.3のとき　\verb|1+50*0.3=2.5|\\
+\hspace*{4.5\zw}2番目と3番目の点の中点
 
 
 
-\vspace{0.5zw}
+\vspace{0.5\zw}
 
 \begin{layer}{150}{0}
 \putnotese{100}{8}{\input{Fig/ForRef-Arrowhead-1}}
 \end{layer}
 
 【例】 A が右図の位置のとき\\
-\hspace*{2.5zw}(ア) \verb|Arrowhead(A,[-1,1]);|\\
-\hspace*{2.5zw}(イ) \verb|Arrowhead([1,1],[-1,1],[2,60]);|\\
-\hspace*{2.5zw}(ウ) \verb|Arrowhead(A,[-1,1],[2,30,0.5]]);|\\
-\hspace*{2.5zw}(エ) \verb|Arrowhead([1,1],[-1,1],[2,20,0.5,"Line=y"]);|
+\hspace*{2.5\zw}(ア) \verb|Arrowhead(A,[-1,1]);|\\
+\hspace*{2.5\zw}(イ) \verb|Arrowhead([1,1],[-1,1],[2,60]);|\\
+\hspace*{2.5\zw}(ウ) \verb|Arrowhead(A,[-1,1],[2,30,0.5]]);|\\
+\hspace*{2.5\zw}(エ) \verb|Arrowhead([1,1],[-1,1],[2,20,0.5,"Line=y"]);|
 
 %\hspace{6mm}
 \vspace{5mm}
@@ -1014,17 +1016,17 @@ Cinderellaの作図ツールで２点ABをとっておく。
 
 \vspace{35mm}
 
-\vspace{0.5zw}
+\vspace{0.5\zw}
 
 \begin{layer}{150}{0}
 \putnotese{100}{4}{\input{Fig/ForRef-Arrowhead2-6}}
 \end{layer}
 
 曲線 cr1 上の点 A の位置比が0.6のとき\\
-\hspace*{2.5zw}(オ) \verb|Arrowhead(A,"cr1");|\\
-\hspace*{2.5zw}(カ) \verb|Arrowhead(0.6,"cr1",[2,1,0.5,"Color=red"]);|\\
-\hspace*{2.5zw}(キ) \verb|Arrowhead(1,"cr1");|\\
-\hspace*{2.5zw}(ク) \verb|Arrowhead(1,"Invert(cr1)",["Line=y"]);|
+\hspace*{2.5\zw}(オ) \verb|Arrowhead(A,"cr1");|\\
+\hspace*{2.5\zw}(カ) \verb|Arrowhead(0.6,"cr1",[2,1,0.5,"Color=red"]);|\\
+\hspace*{2.5\zw}(キ) \verb|Arrowhead(1,"cr1");|\\
+\hspace*{2.5\zw}(ク) \verb|Arrowhead(1,"Invert(cr1)",["Line=y"]);|
 
 \vspace{5mm}
 
@@ -3635,7 +3637,7 @@ println(Sprintf(len,6));
 除外線がない場合は空リストを指定する。（必須）
 
 optionsのうち，Tabledataに特有なものは\\
-\hspace*{3zw}ラベルのスキップ幅，''Setwindow=n''，''Geo=n''，''Move=[0,0]''\\
+\hspace*{3\zw}ラベルのスキップ幅，''Setwindow=n''，''Geo=n''，''Move=[0,0]''\\
 である。
 
 "Setwindow=n" をつけると，NE,SWによる出力領域指定が有効になり，NE,SWをドラッグして出力領域を変更できる。（初期状態は，表の右上と左下）つけない場合は，表の部分だけが出力される。
@@ -3863,7 +3865,7 @@ Putrowexpr(2,"c",["x",0,"\cdots","\tfrac{1}{4}","\cdots",4]);
 Putrowexpr(3,"c",["y`","","-",0,"+"]);
 Putrowexpr(4,"c",["y",0,"\searrow","-\tfrac{1}{4}","\nearrow",2]);
 Putcell(1,1,"l2t2","{\small\begin{minipage}{44mm}$y=x-\sqrt{x}$\\$y`=
-\dfrac{2\sqrt{x}-1}{2\sqrt{x}}=0$|より\vspace{1mm}\\\hspace*{2zw}$x=
+\dfrac{2\sqrt{x}-1}{2\sqrt{x}}=0$|より\vspace{1mm}\\\hspace*{2\zw}$x=
 \dfrac{1}{4}$\vspace{1mm}\\増減表は次のようになる\end{minipage}}" );
 Plotdata("1","x-sqrt(x)","x=[0,3]",["do","notex"]);
 Listplot("2",[[0,0],[3,0]],["do","notex"]);
@@ -3887,8 +3889,8 @@ Tabledata(Tate,Yoko,[]);
 Putrowexpr(1,c,["x","\cdots","-1","\cdots","0","\cdots","1","\cdots"]);
 Putrowexpr(2,c,["y`","+","+","+","0","-","-","-"]);
 Putrowexpr(3,c,["y``","+","0","-","-","-","0","+"]);
-Putrowexpr(4,c,["y","\nelarrow","\frac{1}{\sqrt{e}}","\nerarrow",
-"1","\serarrow","\frac{1}{\sqrt{e}}","\selarrow"]);
+Putrowexpr(4,c,["y","\NELarrow","\frac{1}{\sqrt{e}}","\NERarrow",
+"1","\SERarrow","\frac{1}{\sqrt{e}}","\SELarrow"]);
 \end{verbatim}
 \begin{center} \input{Fig/zogen3} \end{center}
 %\vspace{\baselineskip}
@@ -4910,19 +4912,19 @@ Rulerscale([0,0],["r",0,7,1],["r",1,7,1]);
 
 \subsubsection{\TeX のコマンド書き出し（メタコマンド）}
 
-\newcommand{\tab}[2][12zw]{%
+\newcommand{\tab}[2][12\zw]{%
 \noindent
-\hspace*{2zw}\Ltab{#1 }{#2}%
+\hspace*{2\zw}\Ltab{#1 }{#2}%
 }
 
-\newcommand{\chuu}[1][15zw]{%
+\newcommand{\chuu}[1][15\zw]{%
 \Ltab{#1}{}※ %
 }
 
-\newcommand{\rei}[1][18zw]{%
+\newcommand{\rei}[1][18\zw]{%
 \Rtab{#1}{例)\ }}%
 
-\newcommand{\reicr}[1][18zw]{%
+\newcommand{\reicr}[1][18\zw]{%
 \Rtab{#1}{　 }}%
 
 \newcommand{\prompt}[1][+]{%
@@ -5049,7 +5051,7 @@ $>$ \verb#1}
 \end{layer}
 
 \item CindyScriptに\\
-\hspace*{1zw}Setfiles("dashtest");\\
+\hspace*{1\zw}Setfiles("dashtest");\\
 を追加して，\verb|Parent|ボタンを押す．
 
 \end{enumerate}
@@ -5514,7 +5516,7 @@ Expr([2,-0.5],"e",tx2);
 \subsection{Wolfram Engineとの連携}
 
 2019年5月，Wolfram ResearchはMathematicaのコアであるWolfram Engineを開発者や個人ユースのために無償開放した。\\
-\hspace*{4zw}インストール・ライセンスは　\url{https://www.wolfram.com/engine/}\\
+\hspace*{4\zw}インストール・ライセンスは　\url{https://www.wolfram.com/engine/}\\
 ただし，Wolfram IDを取得する必要がある。
 
 \begin{description}

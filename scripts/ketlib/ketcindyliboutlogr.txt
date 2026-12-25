@@ -1,3 +1,7 @@
+// 261226
+//    CalcbyPset changed  ('use' to list, with option)(
+// 261224
+//    CalcbyMset dbg  Cdyname()->Fhead
 // 261207
 //    Disptex changed  {,} -> \{,\}
 // 261202

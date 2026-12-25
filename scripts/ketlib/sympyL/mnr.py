@@ -700,3 +700,75 @@ def reduceRvar(expr, rel, var, factor_coeffs=True):
         return res
 
     return _factor_poly(num) / _factor_poly(den)
+    
+# =========================================================
+# 代数拡大体での高速有理化・GCD約分・変換 (to_alg, reduce_alg, from_alg)
+# =========================================================
+
+def to_alg(expr, rep_fwd, rep_var=None):
+    """
+    式またはリストに対し、根号置換(rep_fwd) → 変数置換(rep_var) の順に代入して
+    代数拡大体（多項式環ベース）の表現へ変換する。
+    """
+    if isinstance(expr, (list, tuple)):
+        return [to_alg(e, rep_fwd, rep_var) for e in expr]
+
+    res = expr
+    if rep_fwd:
+        res = res.subs(rep_fwd)
+    if rep_var:
+        res = res.subs(rep_var)
+    return res
+
+
+def reduce_alg(expr, root_var, sq_expr, base_vars):
+    """
+    root_var^2 = sq_expr の関係を用いて分母の root_var を有理化し、
+    base_vars 上の多項式として分子・分母の高速 GCD 約分を行う。
+    """
+    if isinstance(expr, (list, tuple)):
+        return [reduce_alg(e, root_var, sq_expr, base_vars) for e in expr]
+
+    sq_poly = sp.Poly(sq_expr, *base_vars)
+    num, den = sp.fraction(sp.together(expr))
+
+    def _to_lin(pe):
+        p = sp.Poly(pe, root_var)
+        a, b = sp.S(0), sp.S(0)
+        for (deg,), c in p.terms():
+            q, rem_d = divmod(deg, 2)
+            term = c * (sq_expr ** q)
+            if rem_d == 0:
+                a += term
+            else:
+                b += term
+        return sp.Poly(a, *base_vars), sp.Poly(b, *base_vars)
+
+    a1, b1 = _to_lin(num)
+    a2, b2 = _to_lin(den)
+
+    if not b2.is_zero:
+        nr = a1 * a2 - b1 * b2 * sq_poly
+        ni = b1 * a2 - a1 * b2
+        nd = a2 * a2 - b2 * b2 * sq_poly
+    else:
+        nr, ni, nd = a1, b1, a2
+
+    g = sp.gcd(sp.gcd(nr, ni), nd)
+    if not g.is_one:
+        nr = sp.exquo(nr, g)
+        ni = sp.exquo(ni, g)
+        nd = sp.exquo(nd, g)
+
+    return (nr.as_expr() + ni.as_expr() * root_var) / nd.as_expr()
+
+
+def from_alg(expr, rep_back, scale=1):
+    """
+    代数拡大体上の式またはリストに逆置換(rep_back)を適用し、
+    必要に応じて係数(scale)を掛けて元の表現へ戻す。
+    """
+    if isinstance(expr, (list, tuple)):
+        return [from_alg(e, rep_back, scale) for e in expr]
+
+    return scale * expr.subs(rep_back)

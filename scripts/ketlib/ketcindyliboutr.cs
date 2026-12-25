@@ -14,7 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //
 
-println("ketcindylibout[20261207] loaded");
+println("ketcindylibout[20261225] loaded");
 
 //help:start();
 
@@ -2284,7 +2284,8 @@ CalcbyMset(var,ans,cmdL,oporg):=(
    flg=CalcbyM(ans,append(cmdL,var),op);
    ctr=ctr+1;
  );
- rfile=Cdyname()+ans+"org.txt";
+// rfile=Cdyname()+ans+"org.txt";
+ rfile=Fhead+ans+"org.txt"; //261224
  if(isexists(Dirwork,rfile), //261124from
    wfile=Cdyname()+ans+".txt";
    dL=Readlines(Dirwork,rfile);
@@ -2448,11 +2449,11 @@ Parsevv(head,vs,dflg):=(
 );
 ////%Parsevv end////
 
-////%CalcbyP start////
+////%CalcbyP start////261224
 CalcbyP(name,var,use,cmd):=CalcbyP(name,var,use,cmd,[]);
-CalcbyP(name,var,use,cmd,optionorg):=(
-  regional(options,tmp,tmp0,tmp1,tmp2,tmp3,realL,strL);
-  regional(eqL,allflg,file,pyfile,wfile,kcfile,errfile);
+CalcbyP(name,var,useorg,cmd,optionorg):=(
+  regional(options,use,us,tmp,tmp0,tmp1,tmp2,tmp3,realL);
+  regional(strL,eqL,allflg,file,pyfile,wfile,kcfile,errfile);
   regional(waiting,ctr,flg,wflg,errflg,cmdlist,outvars);
   regional(nv,varstr,wmax,stime,tm,logfile);
   //global Fhead
@@ -2504,11 +2505,23 @@ CalcbyP(name,var,use,cmd,optionorg):=(
     "import sympy as sp",
     "import mnr"
   ];
-  if(length(use)>0,
-    tmp1=replace(use,"::",",");
-    tmp2=replace(use,"::"," ");
-    tmp=tmp1+"=sp.symbols('"+tmp2+"')";
-    cmdlist=append(cmdlist,tmp);
+  if(length(useorg)>0, //261225from
+    use=useorg;
+    if(!islist(use),use=[use]);
+    forall(use,us,
+      tmp=indexof(us,",");
+      if(tmp>0,
+        tmp1=substring(us,0,tmp-1);
+        tmp=substring(us,tmp-1,length(us));
+      ,
+        tmp1=us;
+        tmp="";
+      );
+      tmp2=replace(tmp1,"::",",");
+      tmp3=replace(tmp1,"::"," ");
+      tmp=tmp2+"=sp.symbols('"+tmp3+"'"+tmp+")";
+      cmdlist=append(cmdlist,tmp);
+    );
   );
   tmp1=cmd;
   if(cmd_(-1)=="end",tmp1=cmd_(1..(length(cmd)-1)));
